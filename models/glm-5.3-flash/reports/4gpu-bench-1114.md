@@ -85,5 +85,23 @@ FIXED_MOVES knob (speed-flat, placement-determinism opt-in, commit c28109c6).
 2. Compute-don't-copy prefill (route few-row RAM-tier experts to the CPU lane; PR #967 analog
    measured +35% @8k on a copy-bound rig; hooks exist, flow-level split does not).
 
+## v1.1.63 merge (adopted same day, speed-neutral)
+
+Upstream origin/main (v1.1.63, 74 commits) merged into `glm3-3090x3` on a test branch
+(`glm3-3090x3-v1163`, fast-forwarded back after adoption, merge commit e37d7f55).
+Conflicts in the 3 files we had patched, resolved:
+- `glm_fast.cu` + `glm_fast_path.cu`: took UPSTREAM wholesale — FETCH_WIDE and FIXED_MOVES
+  both exist natively at v1.1.63 (our grafts superseded; FETCH_WIDE env knob gone from the
+  echo, the batched `moe_wait_fetch` launch is now default machinery).
+- `serve/server.py`: upstream renamed all SERVER_ENV knobs STRATA_* → MAYA_*; union resolution
+  keeps our SPEC_DEFAULT + CONV_MAX knobs under both spellings (28 vars).
+Gates: 17×19 = 323, prose coherent, spec alive (50-57% on gate runs), ctx 1,572,864 intact,
+no pack re-pack demand (v1.1.56 pack loads clean on the v1.1.63 loader).
+Careful bench on the merge: **83.5 / 81.2 / 84.3 → 83.0 ± 1.3**, prefill 560-565 @8k —
+overlapping the pre-merge band (83.9 ± 0.9): **speed-neutral**, adopted for the newer engine,
+upstream fixes (incl. server restart-robustness f964396b) and the future option of
+link/mixed-GPU mode. Raw: `bench-v1163-run{1,2,3}.txt` (engine worktree).
+
 ## Serving state at record time
-m15m on 4x3090, 225 W, invocation 3b529ca8, /v1/models healthy, ctx 1,572,864 advertised.
+m15m on 4x3090, 225 W, v1.1.63-merged glm3-3090x3 (e37d7f55), invocation 0a7980b5,
+/v1/models healthy, ctx 1,572,864 advertised.
