@@ -131,6 +131,12 @@ canonical copies; the worktree mirrors them.
 
 ### 2026-11-14 — GLM-5.3-Flash 4×3090 upgrade + careful bench (EXL3 tier)
 
+- **Follow-up:** the v1.1.63 merge was REVERTED after reproduction testing caught a
+  3-GPU decode regression (ck0-3GPU: 63.6 vs the 69.1 record, -8%; 4-GPU serving
+  unaffected). `glm3-3090x3` reset to the pre-merge fork (c28109c6), engine rebuilt,
+  revert bench 82.4 in-band. Rule added: upstream merges need a throwaway branch +
+  record-config reproduction bench (ck0-3GPU is the canary) before adoption.
+
 - Serving config `exl3-ck0-m15m.json` moved to **4× RTX 3090** (gpu [0,1,2,3], layer-split auto):
   official bench **83.9 ± 0.9** mean over 3 consecutive runs (code 83.5 / prose-expo 77.2 /
   HTML 88.6), prefill 415 @2k / 562 @8k. Same-config 3-GPU measured 49.7 the same day —

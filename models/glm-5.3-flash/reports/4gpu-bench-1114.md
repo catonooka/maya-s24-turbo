@@ -85,22 +85,24 @@ FIXED_MOVES knob (speed-flat, placement-determinism opt-in, commit c28109c6).
 2. Compute-don't-copy prefill (route few-row RAM-tier experts to the CPU lane; PR #967 analog
    measured +35% @8k on a copy-bound rig; hooks exist, flow-level split does not).
 
-## v1.1.63 merge (adopted same day, speed-neutral)
+## v1.1.63 merge — REVERTED (3-GPU decode regression found)
 
-Upstream origin/main (v1.1.63, 74 commits) merged into `glm3-3090x3` on a test branch
-(`glm3-3090x3-v1163`, fast-forwarded back after adoption, merge commit e37d7f55).
-Conflicts in the 3 files we had patched, resolved:
-- `glm_fast.cu` + `glm_fast_path.cu`: took UPSTREAM wholesale — FETCH_WIDE and FIXED_MOVES
-  both exist natively at v1.1.63 (our grafts superseded; FETCH_WIDE env knob gone from the
-  echo, the batched `moe_wait_fetch` launch is now default machinery).
-- `serve/server.py`: upstream renamed all SERVER_ENV knobs STRATA_* → MAYA_*; union resolution
-  keeps our SPEC_DEFAULT + CONV_MAX knobs under both spellings (28 vars).
-Gates: 17×19 = 323, prose coherent, spec alive (50-57% on gate runs), ctx 1,572,864 intact,
-no pack re-pack demand (v1.1.56 pack loads clean on the v1.1.63 loader).
-Careful bench on the merge: **83.5 / 81.2 / 84.3 → 83.0 ± 1.3**, prefill 560-565 @8k —
-overlapping the pre-merge band (83.9 ± 0.9): **speed-neutral**, adopted for the newer engine,
-upstream fixes (incl. server restart-robustness f964396b) and the future option of
-link/mixed-GPU mode. Raw: `bench-v1163-run{1,2,3}.txt` (engine worktree).
+Upstream origin/main (v1.1.63, 74 commits) was merged into `glm3-3090x3` (e37d7f55),
+benched speed-neutral on 4-GPU m15m (83.0 ± 1.3 vs 83.9 ± 0.9) and briefly adopted.
+Reproduction of the Nov 7 record on the merged engine exposed a regression:
+**exl3-ck0.json on 3 GPUs (the exact 69.1-record setup) reads 63.6 mean
+(62.7/60.2/67.9), -8% vs the 69.1 record** — split identical (15/15/15), all knobs
+echoed, prefill matching (438 @2k). Cause: upstream absorbed FETCH_WIDE differently
+from our graft (knob still echoed but the graft's wide-fetch behavior is not
+equivalent on the 3-GPU path where CPU-lane fetch batching matters most); 4-GPU
+m15m is unaffected (the wide benefit is smaller there and the merge bench overlapped).
+**Decision (user): merge reverted, upstream merges shelved.** `glm3-3090x3` reset to
+c28109c6 (pre-merge + FIXED_MOVES), engine rebuilt, FETCH_WIDE=1 live again,
+revert bench 82.4 mean (81.7/77.2/88.4, prefill 417/563) — in-band. Raw:
+`bench-ck0-3gpu-repro.txt`, `bench-revert-run1.txt` (engine worktree).
+Rule for future upgrades: upstream first merges into a throwaway branch AND the
+record configs get a reproduction bench (ck0-3GPU is the canary — it caught this)
+before the serving branch moves.
 
 ## Serving state at record time
 m15m on 4x3090, 225 W, v1.1.63-merged glm3-3090x3 (e37d7f55), invocation 0a7980b5,
