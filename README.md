@@ -129,6 +129,30 @@ canonical copies; the worktree mirrors them.
 
 ## History log
 
+### 2026-11-14 — GLM-5.3-Flash 4×3090 upgrade + careful bench (EXL3 tier)
+
+- Serving config `exl3-ck0-m15m.json` moved to **4× RTX 3090** (gpu [0,1,2,3], layer-split auto):
+  official bench **83.9 ± 0.9** mean over 3 consecutive runs (code 83.5 / prose-expo 77.2 /
+  HTML 88.6), prefill 415 @2k / 562 @8k. Same-config 3-GPU measured 49.7 the same day —
+  the 4th card is what pays for the 1.5M pool (3-card cpu lane was 39% of the wall).
+- Power sweep 225→300 W (ck0-4GPU): decode knee at **260 W** (86.0 mean, plateau above),
+  prefill climbs linearly to 300 (728 @8k). 225 W stays the standing cap by decision;
+  300 W + clock lock pair-bench: 88.9 mean. Clock locks stick at idle at 300 W (60-73 W/card).
+- Long-context gate: 125k-token prefill **1644 tok/s**, KV streaming 99.92% VRAM hits,
+  turn-2 at depth 1.26 s; warm add-on decode 47-53 t/s at 7.5k depth; expert-tier placement
+  self-warms within one turn (19 → 4 RAM fetches/tok).
+- Acceptance forensics: DFlash2 ~53%/draft flat across positions, Q6_K drafter flat,
+  draft-depth economics break-even, MTP NextN 63.5-88.7% acceptance but 1-deep and slower;
+  round anatomy = 4.8 ms drafts + 26-29 ms verify window through 4 parts (the wall).
+- 8 env knobs A/B'd flat (Tier-1 surface exhausted); MAYA_GLM_FIXED_MOVES ported from
+  upstream e0ee1293 and committed on glm3-3090x3 (c28109c6); the four v1.1.63 speed
+  commits are link-mode gated (dead on layer-split); upstream 2-blocks/SM GEMV already
+  shipped in maya's own kernels.
+- Remaining levers: window-wide CUDA graphs per part (+5-10% decode est), compute-don't-copy
+  prefill (+35% @8k analog). Report: `models/glm-5.3-flash/reports/4gpu-bench-1114.md`
+  (+ `4gpu-blockers-1114.md`, `4gpu-research-1114.md`), raw benches under
+  `models/glm-5.3-flash/benches/4gpu-1114/`.
+
 ### 2026-11-08 — GLM-5.3-Flash prefill/TTFT/long-context campaign (3x3090, EXL3 tier)
 
 - **Evening additions:** vision enabled (mmproj + on-demand encoder — gate now 8/8); all 7

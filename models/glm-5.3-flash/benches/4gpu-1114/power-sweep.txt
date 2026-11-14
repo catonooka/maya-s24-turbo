@@ -1,0 +1,7 @@
+cap=225W | mean 83.2 tokens/s | prefill 444 tokens/s, 2048 / 656 tokens/s, 8192
+cap=240W | mean 83.5 tokens/s | prefill 455 tokens/s, 2048 / 677 tokens/s, 8192
+cap=255W | mean 84.8 tokens/s | prefill 461 tokens/s, 2048 / 690 tokens/s, 8192
+cap=260W | mean 86.0 tokens/s | prefill 462 tokens/s, 2048 / 698 tokens/s, 8192
+cap=280W | mean 85.7 tokens/s | prefill 470 tokens/s, 2048 / 716 tokens/s, 8192
+cap=300W | mean 86.6 tokens/s | prefill 474 tokens/s, 2048 / 728 tokens/s, 8192
+SWEEP COMPLETE, cap restored to 225W

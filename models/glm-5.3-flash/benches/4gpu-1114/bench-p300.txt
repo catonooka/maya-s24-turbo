@@ -1,0 +1,51 @@
+Project Maya v1.1.56 benchmark, 2026-11-14 19:48
+GPUs: NVIDIA GeForce RTX 3090 24 GB, NVIDIA GeForce RTX 3090 24 GB, NVIDIA GeForce RTX 3090 24 GB, NVIDIA GeForce RTX 3090 24 GB; RAM 247 GB; CPU AMD Ryzen Threadripper PRO 3955WX 16-Cores
+setup: exl3-ck0.json, context 262144, GPUs [0, 1, 2, 3]
+decode (writing the answer): mean 86.6 tokens/s over 3 answers of up to 256 tokens (greedy, thinking off)
+    85.6 tokens/s  Write a Python function that parses a CSV file into a list of dictionaries, with type hints and a docstring.
+    80.7 tokens/s  Explain how photosynthesis works, step by step, for a high-school student.
+    93.5 tokens/s  Write a complete HTML page with a canvas that draws a bouncing ball animation in JavaScript.
+prefill (reading the prompt): 474 tokens/s, 2048 tokens
+prefill (reading the prompt): 728 tokens/s, 8192 tokens
+
+engine lines:
+glm fast: CUDA0 CPU lane: 13 threads (one pool, shared by the split's GPUs), an expert 0.301 ms on the CPU vs 0.364 ms over PCIe -> of 0..8 RAM-tier experts the CPU takes 0 1 1 2 2 3 3 4 4
+glm fast: CUDA1 CPU lane: 13 threads (one pool, shared by the split's GPUs), an expert 0.312 ms on the CPU vs 0.364 ms over PCIe -> of 0..8 RAM-tier experts the CPU takes 0 1 1 2 2 3 3 4 4
+glm fast: CUDA2 CPU lane: 13 threads (one pool, shared by the split's GPUs), an expert 0.314 ms on the CPU vs 0.363 ms over PCIe -> of 0..8 RAM-tier experts the CPU takes 0 1 1 2 2 3 3 4 4
+glm fast: CUDA3 CPU lane: 13 threads (one pool, shared by the split's GPUs), an expert 0.313 ms on the CPU vs 1.470 ms over PCIe -> of 0..8 RAM-tier experts the CPU takes 0 1 2 3 4 4 5 6 7
+glm split: layers [0, 13) on CUDA0, [13, 24) on CUDA1, [24, 35) on CUDA2, [35, 45) on CUDA3 (one 64 KB host hop per boundary per token)
+glm vram: prompt 13 tokens read in 0.4 s; VRAM free CUDA0 0.6 of 23.6, CUDA1 0.6 of 23.6, CUDA2 0.6 of 23.6, CUDA3 0.6 of 23.6 GB before, 0.5, 0.5, 0.5, 0.5 after
+glm stat: decode 13.31 ms/tok (75.12 tok/s) | vram hit 96.38% | ram fetches 2.94/tok | disk 0.00 reads/tok in 0.00 waits/tok, 0.00 ms/tok | promotions 1.14/tok | cpu lane 16.45/tok in 9.26 ms/tok | prompt 28.1 ms/tok | vram 9146/9231 ram 2895/6283
+glm vram: prompt 30 tokens read in 0.7 s; VRAM free CUDA0 0.5 of 23.6, CUDA1 0.5 of 23.6, CUDA2 0.5 of 23.6, CUDA3 0.5 of 23.6 GB before, 0.5, 0.5, 0.5, 0.5 after
+glm stat: decode 11.68 ms/tok (85.60 tok/s) | vram hit 96.20% | ram fetches 3.13/tok | disk 0.00 reads/tok in 0.00 waits/tok, 0.00 ms/tok | promotions 1.32/tok | cpu lane 14.10/tok in 7.52 ms/tok | prompt 24.0 ms/tok | vram 9147/9231 ram 2906/6283
+glm vram: prompt 24 tokens read in 0.6 s; VRAM free CUDA0 0.5 of 23.6, CUDA1 0.5 of 23.6, CUDA2 0.5 of 23.6, CUDA3 0.5 of 23.6 GB before, 0.5, 0.5, 0.5, 0.5 after
+glm stat: decode 12.40 ms/tok (80.65 tok/s) | vram hit 97.62% | ram fetches 1.86/tok | disk 0.00 reads/tok in 0.00 waits/tok, 0.00 ms/tok | promotions 0.90/tok | cpu lane 11.21/tok in 5.57 ms/tok | prompt 23.9 ms/tok | vram 9132/9231 ram 2936/6283
+glm vram: prompt 24 tokens read in 0.6 s; VRAM free CUDA0 0.5 of 23.6, CUDA1 0.5 of 23.6, CUDA2 0.5 of 23.6, CUDA3 0.5 of 23.6 GB before, 0.5, 0.5, 0.5, 0.5 after
+glm stat: decode 10.69 ms/tok (93.52 tok/s) | vram hit 96.59% | ram fetches 2.15/tok | disk 0.00 reads/tok in 0.00 waits/tok, 0.00 ms/tok | promotions 1.04/tok | cpu lane 11.40/tok in 5.90 ms/tok | prompt 23.5 ms/tok | vram 9144/9231 ram 2920/6283
+glm prefill: CUDA0 the MMQ scratch pool has 16.0 MB of the loan (16.0 MB past the layout's need; 124 experts more lent for it)
+glm prefill: CUDA1 the MMQ scratch pool has 16.0 MB of the loan (16.0 MB past the layout's need; 126 experts more lent for it)
+glm prefill: CUDA2 the MMQ scratch pool has 16.0 MB of the loan (16.0 MB past the layout's need; 126 experts more lent for it)
+glm prefill: CUDA3 the MMQ scratch pool has 16.0 MB of the loan (16.0 MB past the layout's need; 123 experts more lent for it)
+glm prefill: CUDA0 chunk 1/1, 2047 tokens, wall 1030 ms | the copy lane 872 ms: copies 278 (22.4 GB/s), ring wait 319, gaps 1, mixer windows 274 | lead 155, tail 4 | pcie 6.22 GB (ram 6.22, disk 0.00) + 4.25 GB vram | experts: staged 1187, resident 1693 (96147 rows), prestaged 0, cpu 0 (0 rows, 0 ms) | plan 0 ms host, disk wait 0 ms, hop in 0 ms | layer lane 67.7/55.1 ms max/min
+glm prefill: CUDA1 chunk 1/1, 2047 tokens, wall 996 ms | the copy lane 968 ms: copies 337 (22.7 GB/s), ring wait 318, gaps 1, mixer windows 312 | lead 25, tail 2 | pcie 7.65 GB (ram 7.65, disk 0.00) + 4.02 GB vram | experts: staged 1323, resident 1740 (101385 rows), prestaged 0, cpu 0 (0 rows, 0 ms) | plan 0 ms host, disk wait 0 ms, hop in 5 ms | layer lane 67.4/53.4 ms max/min
+glm prefill: CUDA2 chunk 1/1, 2047 tokens, wall 940 ms | the copy lane 911 ms: copies 341 (22.6 GB/s), ring wait 279, gaps 1, mixer windows 291 | lead 26, tail 3 | pcie 7.71 GB (ram 7.71, disk 0.00) + 4.16 GB vram | experts: staged 1345, resident 1711 (93854 rows), prestaged 0, cpu 0 (0 rows, 0 ms) | plan 0 ms host, disk wait 0 ms, hop in 6 ms | layer lane 69.8/52.3 ms max/min
+glm prefill: CUDA3 chunk 1/1, 2047 tokens, wall 975 ms | the copy lane 924 ms: copies 349 (5.7 GB/s), ring wait 255, gaps 0, mixer windows 320 | lead 48, tail 3 | pcie 2.00 GB (ram 2.00, disk 0.00) + 4.09 GB vram | experts: staged 690, resident 1615 (93911 rows), prestaged 0, cpu 489 (6519 rows, 494 ms) | plan 14 ms host, disk wait 0 ms, hop in 21 ms | layer lane 106.2/47.7 ms max/min
+glm prefill: 2047 tokens in 3994.3 ms (1.95 ms/token, 512 tok/s), 1 chunk of 2048 tokens | CUDA0 1030 ms, CUDA1 996 ms (hop in 5 ms), CUDA2 940 ms (hop in 6 ms), CUDA3 975 ms (hop in 21 ms)
+glm vram: prompt 2048 tokens read in 4.4 s; VRAM free CUDA0 0.5 of 23.6, CUDA1 0.5 of 23.6, CUDA2 0.5 of 23.6, CUDA3 0.5 of 23.6 GB before, 0.5, 0.5, 0.5, 0.5 after
+glm stat (prompt only): prompt 2.1 ms/tok | vram 8650/9231 ram 3334/6283
+glm slots: saved a 2047-token conversation (0.17 GB in 0.1 s); 1 kept, 0.17 GB
+glm prefill: CUDA0 chunk 1/1, 2047 tokens, wall 1041 ms | the copy lane 882 ms: copies 276 (22.4 GB/s), ring wait 333, gaps 1, mixer windows 272 | lead 158, tail 2 | pcie 6.18 GB (ram 6.18, disk 0.00) + 4.29 GB vram | experts: staged 1186, resident 1693 (99791 rows), prestaged 0, cpu 0 (0 rows, 0 ms) | plan 0 ms host, disk wait 0 ms, hop in 0 ms | layer lane 68.8/55.1 ms max/min
+glm prefill: CUDA1 chunk 1/1, 2047 tokens, wall 1026 ms | the copy lane 997 ms: copies 347 (22.7 GB/s), ring wait 340, gaps 1, mixer windows 309 | lead 27, tail 2 | pcie 7.85 GB (ram 7.85, disk 0.00) + 4.17 GB vram | experts: staged 1363, resident 1740 (111456 rows), prestaged 0, cpu 0 (0 rows, 0 ms) | plan 0 ms host, disk wait 0 ms, hop in 5 ms | layer lane 76.4/58.2 ms max/min
+glm prefill: CUDA2 chunk 1/1, 2047 tokens, wall 977 ms | the copy lane 947 ms: copies 356 (22.8 GB/s), ring wait 302, gaps 1, mixer windows 288 | lead 27, tail 3 | pcie 8.10 GB (ram 8.10, disk 0.00) + 4.20 GB vram | experts: staged 1394, resident 1711 (106255 rows), prestaged 0, cpu 0 (0 rows, 0 ms) | plan 0 ms host, disk wait 0 ms, hop in 6 ms | layer lane 75.0/53.7 ms max/min
+glm prefill: CUDA3 chunk 1/1, 2047 tokens, wall 1115 ms | the copy lane 1033 ms: copies 250 (5.6 GB/s), ring wait 279, gaps 0, mixer windows 503 | lead 79, tail 3 | pcie 1.41 GB (ram 1.41, disk 0.00) + 4.17 GB vram | experts: staged 633, resident 1615 (101867 rows), prestaged 0, cpu 595 (10627 rows, 718 ms) | plan 45 ms host, disk wait 0 ms, hop in 21 ms | layer lane 58.3/49.6 ms max/min
+glm prefill: 2047 tokens in 4212.5 ms (2.06 ms/token, 486 tok/s), 1 chunk of 2048 tokens | CUDA0 1041 ms, CUDA1 1026 ms (hop in 5 ms), CUDA2 977 ms (hop in 6 ms), CUDA3 1115 ms (hop in 21 ms)
+glm vram: prompt 2048 tokens read in 4.3 s; VRAM free CUDA0 0.5 of 23.6, CUDA1 0.5 of 23.6, CUDA2 0.5 of 23.6, CUDA3 0.5 of 23.6 GB before, 0.5, 0.5, 0.5, 0.5 after
+glm stat (prompt only): prompt 2.1 ms/tok | vram 8661/9231 ram 3341/6283
+glm slots: saved a 2047-token conversation (0.17 GB in 0.1 s); 2 kept, 0.34 GB
+glm prefill: CUDA0 chunk 1/1, 8191 tokens, wall 2741 ms | the copy lane 2137 ms: copies 321 (22.4 GB/s), ring wait 504, gaps 14, mixer windows 1299 | lead 597, tail 7 | pcie 7.19 GB (ram 7.19, disk 0.00) + 3.38 GB vram | experts: staged 1198, resident 1693 (393676 rows), prestaged 0, cpu 0 (0 rows, 0 ms) | plan 0 ms host, disk wait 0 ms, hop in 0 ms | layer lane 109.6/63.3 ms max/min
+glm prefill: CUDA1 chunk 1/1, 8191 tokens, wall 2626 ms | the copy lane 2493 ms: copies 406 (22.8 GB/s), ring wait 685, gaps 22, mixer windows 1381 | lead 128, tail 5 | pcie 9.24 GB (ram 9.24, disk 0.00) + 3.32 GB vram | experts: staged 1423, resident 1740 (466992 rows), prestaged 0, cpu 0 (0 rows, 0 ms) | plan 0 ms host, disk wait 0 ms, hop in 21 ms | layer lane 118.7/83.1 ms max/min
+glm prefill: CUDA2 chunk 1/1, 8191 tokens, wall 2438 ms | the copy lane 2317 ms: copies 414 (22.8 GB/s), ring wait 624, gaps 16, mixer windows 1262 | lead 115, tail 6 | pcie 9.45 GB (ram 9.45, disk 0.00) + 3.36 GB vram | experts: staged 1452, resident 1711 (458362 rows), prestaged 0, cpu 0 (0 rows, 0 ms) | plan 0 ms host, disk wait 0 ms, hop in 21 ms | layer lane 109.1/89.3 ms max/min
+glm prefill: CUDA3 chunk 1/1, 8191 tokens, wall 2862 ms | the copy lane 2498 ms: copies 446 (5.8 GB/s), ring wait 447, gaps 15, mixer windows 1590 | lead 358, tail 7 | pcie 2.57 GB (ram 2.57, disk 0.00) + 3.33 GB vram | experts: staged 668, resident 1615 (440403 rows), prestaged 0, cpu 592 (25123 rows, 1459 ms) | plan 106 ms host, disk wait 0 ms, hop in 83 ms | layer lane 102.4/77.2 ms max/min
+glm prefill: 8191 tokens in 10871.0 ms (1.33 ms/token, 753 tok/s), 1 chunk of 8192 tokens | CUDA0 2741 ms, CUDA1 2626 ms (hop in 21 ms), CUDA2 2438 ms (hop in 21 ms), CUDA3 2862 ms (hop in 83 ms)
+glm vram: prompt 8192 tokens read in 11.3 s; VRAM free CUDA0 0.5 of 23.6, CUDA1 0.5 of 23.6, CUDA2 0.5 of 23.6, CUDA3 0.5 of 23.6 GB before, 0.5, 0.5, 0.5, 0.5 after
+glm stat (prompt only): prompt 1.4 ms/tok | vram 8253/9231 ram 3735/6283
