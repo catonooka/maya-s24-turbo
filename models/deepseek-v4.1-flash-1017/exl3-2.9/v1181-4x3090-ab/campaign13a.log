@@ -13,7 +13,7 @@ maya ds4 serve: 2 conversations at once (--parallel): GEN needs rid=<id>; STOP <
 [maya] sessions: folder /home/aisever/models/DeepSeek-V4.1-Flash-1017-EXL3-2.9bpw-UNCENSORED/maya-ds4/slots: 88 conversation(s) kept from earlier runs (1.98 GB)
 ready: http://127.0.0.1:8080/v1  (OpenAI: /v1/chat/completions, /v1/responses, Anthropic: /v1/messages, context 262144 tokens, images on)
        open http://127.0.0.1:8080/ in a browser to chat; close this window to stop the model
-       from other devices: http://192.168.1.105:8080/   (API: http://192.168.1.105:8080/v1)
+       from other devices: http://192.168.1.X:8080/   (API: http://192.168.1.X:8080/v1)
        WARNING: no API key - anyone on your network can use this model. Add "api_key": "..." to the config (clients send it as their API key; the web page asks for it)
 maya ds4 serve: prompt read: 16 tokens in 0.5 s; VRAM free CUDA0 0.3 of 23.6, CUDA1 0.3 of 23.6, CUDA2 0.4 of 23.6, CUDA3 0.3 of 23.6 GB before, 0.3, 0.3, 0.4, 0.3 after
 maya ds4 serve: request 1: prompt 16 tokens = 0 reused + 16 read in 525 ms (30.5 tok/s), 9 generated in 413 ms (21.81 tok/s, 0 conversations running; drafts 7 of 10 kept)
@@ -31,7 +31,7 @@ maya ds4 serve: 2 conversations at once (--parallel): GEN needs rid=<id>; STOP <
 [maya] sessions: folder /home/aisever/models/DeepSeek-V4.1-Flash-1017-EXL3-2.9bpw-UNCENSORED/maya-ds4/slots: 88 conversation(s) kept from earlier runs (1.98 GB)
 ready: http://127.0.0.1:8080/v1  (OpenAI: /v1/chat/completions, /v1/responses, Anthropic: /v1/messages, context 262144 tokens, images on)
        open http://127.0.0.1:8080/ in a browser to chat; close this window to stop the model
-       from other devices: http://192.168.1.105:8080/   (API: http://192.168.1.105:8080/v1)
+       from other devices: http://192.168.1.X:8080/   (API: http://192.168.1.X:8080/v1)
        WARNING: no API key - anyone on your network can use this model. Add "api_key": "..." to the config (clients send it as their API key; the web page asks for it)
 maya ds4 serve: prompt read: 16 tokens in 0.5 s; VRAM free CUDA0 0.3 of 23.6, CUDA1 0.3 of 23.6, CUDA2 0.4 of 23.6, CUDA3 0.3 of 23.6 GB before, 0.3, 0.3, 0.4, 0.3 after
 maya ds4 serve: request 1: prompt 16 tokens = 0 reused + 16 read in 525 ms (30.5 tok/s), 9 generated in 413 ms (21.81 tok/s, 0 conversations running; drafts 7 of 10 kept)
