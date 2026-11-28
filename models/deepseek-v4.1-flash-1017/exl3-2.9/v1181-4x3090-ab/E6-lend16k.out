@@ -1,0 +1,14 @@
+config: /home/aisever/maya-ds4-v1181/dsv41-uncens-4x3090.json | env: {'DS4_DSPARK_SAMPLE': '1', 'DS4_YOCO_FLOW': '1', 'MAYA_DS4_AR2_DECODE': '1', 'DS4_SPLIT': '17,20,3@0', 'MAYA_DS4_DEFER_LANE': '2', 'MAYA_DS4_SLOT_CAP': '32', 'MAYA_DS4_SLOT_RAM_GB': '3.5', 'MAYA_DS4_SLOT_GB': '64', 'MAYA_DS4_PREFIX_KEEP': '10', 'MAYA_DS4_PREFIX_GB': '4', 'MAYA_DS4_EXL3_LEND': '1', 'DS4_CHECK_LEND': '1'} | dspark-conf: 0.35
+config: 1048576 parallel 1 {'DS4_CACHE_THREADS': '4'}
+Sat Nov 28 10:02:13 AM UTC 2026
+up after ~76 s: 10:03:34; BOOT FAIL lines in this boot: 0
+ds4: CUDA0 layers [0, 16] and [37, 40] (tensor parallel 2, part 0) + head + blocks 0: weights 2.36 GB, experts 19.58 GB (2132 of 7808 in VRAM), caches 0.88 GB, 318 MiB free
+ds4: CUDA1 layers [0, 16] and [37, 42] (tensor parallel 2, part 1) + blocks 1,2: weights 2.36 GB, experts 19.60 GB (2132 of 7936 in VRAM), caches 0.88 GB, 328 MiB free
+ds4: CUDA2 layers [17, 36] (tensor parallel 2, part 0): weights 2.05 GB, experts 20.25 GB (2721 of 7680 in VRAM), caches 0.54 GB, 424 MiB free
+ds4: CUDA3 layers [17, 36] (tensor parallel 2, part 1): weights 2.05 GB, experts 20.25 GB (2721 of 7680 in VRAM), caches 0.54 GB, 314 MiB free
+ds4 slots: 3 shared start(s) kept from earlier runs (0.05 GB): a new conversation behind one of them reads only its own part
+ds4 slots: RAM conversation budget: 3.76 GB (LRU states spill to the folder; one RAM slot is always kept)
+--- bench.py
+[lend16k] decode tok/s: 54.4 / 47.8 / 53.8  mean 52.0  draft acc 75.4%  prefill 596.1 tok/s (8537 tok)  cache hit 84.9%
+--- decode matrix (SAMPLES=4)
+rc=143

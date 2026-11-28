@@ -1,0 +1,41 @@
+=== respeed 2026-11-28_04:48:14 build perf/prefix-files 708de1b2
+--- bench.py
+[respeed] decode tok/s: 51.1 / 50.0 / 50.1  mean 50.4  draft acc 78.4%  prefill 913.7 tok/s (8537 tok)  cache hit 76.3%
+--- shortbench
+respeed 3: 41.0 tok/s
+respeed 4: 46.8 tok/s
+respeed 5: 56.8 tok/s
+respeed MEAN 49.66 median 51.30 min 41.0
+--- decode matrix
+A1 64K prefill COLD (new text) | 60795 | 47896.5 | 1269.3 | 0 | 16 | 39.0 | 5/6 (83%) | 'This text is a collection of Wikipedia article excerpts cove'
+A2 64K prefill WARM (same text, new nonce) | 60795 | 45848.8 | 1326.0 | 0 | 16 | 38.9 | 5/7 (71%) | 'This text is a collection of Wikipedia article excerpts cove'
+A3 64K prefill FULL REUSE (same prompt) | 1 | 74.3 | 13.5 | 60794 | 16 | 49.1 | 6/8 (75%) | 'This text is a collection of Wikipedia article excerpts cove'
+B decode @64K context, normal | 525 | 3810.2 | 137.8 | 60283 | 400 | 45.1 | 206/259 (80%) | '- Elgin Cathedral: A ruined medieval cathedral in Moray, Sco'
+B decode @64K context, greedy | 1 | 75.6 | 13.2 | 60807 | 400 | 54.9 | 248/308 (81%) | 'Here are the distinct topics mentioned in the text, each wit'
+C prose decode, normal #1 | 33 | 608.4 | 54.2 | 0 | 400 | 48.1 | 108/142 (76%) | 'The lighthouse was called the Widow’s Tooth, a jagged spire '
+C prose decode, normal #2 | 1 | 36.8 | 27.2 | 32 | 400 | 48.7 | 99/130 (76%) | 'The lighthouse was called An Crannóg, a name that tasted of '
+C prose decode, greedy #1 | 1 | 35.5 | 28.2 | 32 | 400 | 51.7 | 108/136 (79%) | 'The lighthouse at Cape Wrath was a stubborn thing, a whitewa'
+C prose decode, greedy #2 | 1 | 36.2 | 27.6 | 32 | 400 | 51.5 | 97/121 (80%) | 'The lighthouse at Cape Wrath was a stubborn thing, a whitewa'
+C code decode, normal #1 | 37 | 989.8 | 37.4 | 0 | 400 | 41.5 | 275/322 (85%) | '```python\n# lru_cache.py\n"""\nLeast-recently-used (LRU) cache'
+C code decode, normal #2 | 1 | 41.2 | 24.3 | 36 | 400 | 46.5 | 285/331 (86%) | '```python\n"""LRU cache implementations.\n\nThis module provide'
+C code decode, greedy #1 | 1 | 43.3 | 23.1 | 36 | 400 | 54.5 | 255/314 (81%) | '```python\n"""\nlru_cache.py\n\nA small, dependency-free impleme'
+C code decode, greedy #2 | 1 | 40.6 | 24.6 | 36 | 400 | 57.3 | 267/300 (89%) | '```python\n"""\nlru_cache.py\n\nA small, dependency-free impleme'
+C json decode, normal #1 | 57 | 1436.6 | 39.7 | 0 | 400 | 43.4 | 295/336 (88%) | '[{"id":1,"name":"Aaron Bell","department":"Engineering","sal'
+C json decode, normal #2 | 1 | 43.8 | 22.8 | 56 | 400 | 62.1 | 316/335 (94%) | '[\n  {"id": 1, "name": "Alice Johnson", "department": "Engine'
+C json decode, greedy #1 | 1 | 42.8 | 23.4 | 56 | 400 | 66.9 | 302/338 (89%) | '[{"id":1,"name":"Alice Johnson","department":"Engineering","'
+C json decode, greedy #2 | 1 | 40.5 | 24.7 | 56 | 400 | 77.8 | 308/337 (91%) | '[{"id":1,"name":"Alice Johnson","department":"Engineering","'
+C table decode, normal #1 | 42 | 1243.5 | 33.8 | 0 | 400 | 70.7 | 311/335 (93%) | 'Here is the requested markdown table.\n\n| number | symbol | n'
+C table decode, normal #2 | 1 | 42.5 | 23.5 | 41 | 400 | 73.9 | 311/332 (94%) | 'Here is the markdown table you requested.\n\n| Number | Symbol'
+C table decode, greedy #1 | 1 | 41.8 | 23.9 | 41 | 400 | 92.6 | 313/342 (92%) | '| Number | Symbol | Name | Atomic Mass | Category | Year Dis'
+C table decode, greedy #2 | 1 | 39.3 | 25.4 | 41 | 400 | 90.0 | 310/334 (93%) | '| Number | Symbol | Name | Atomic Mass | Category | Year Dis'
+
+prose  normal: decode 48.1, 48.7 -> mean 48.4, max 48.7 tok/s | drafts kept 76%
+prose  greedy: decode 51.7, 51.5 -> mean 51.6, max 51.7 tok/s | drafts kept 80%
+code   normal: decode 41.5, 46.5 -> mean 44.0, max 46.5 tok/s | drafts kept 86%
+code   greedy: decode 54.5, 57.3 -> mean 55.9, max 57.3 tok/s | drafts kept 85%
+json   normal: decode 43.4, 62.1 -> mean 52.8, max 62.1 tok/s | drafts kept 91%
+json   greedy: decode 66.9, 77.8 -> mean 72.3, max 77.8 tok/s | drafts kept 90%
+table  normal: decode 70.7, 73.9 -> mean 72.3, max 73.9 tok/s | drafts kept 93%
+table  greedy: decode 92.6, 90.0 -> mean 91.3, max 92.6 tok/s | drafts kept 92%
+=== respeed done 04:54:30
+rc=0

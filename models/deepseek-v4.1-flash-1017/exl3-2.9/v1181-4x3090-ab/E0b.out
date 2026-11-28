@@ -1,0 +1,37 @@
+profile: served-pre-mix.bin -> pack (66048 bytes)
+Sat Nov 28 09:12:12 AM UTC 2026
+up after ~76 s: 09:13:24; BOOT FAIL lines in this boot: 0
+ds4: CUDA0 layers [0, 16] and [37, 40] (tensor parallel 2, part 0) + head + blocks 0: weights 2.36 GB, experts 17.81 GB (1875 of 7808 in VRAM), caches 0.88 GB, 306 MiB free
+ds4: CUDA1 layers [0, 16] and [37, 42] (tensor parallel 2, part 1) + blocks 1,2: weights 2.36 GB, experts 17.83 GB (1875 of 7936 in VRAM), caches 0.88 GB, 318 MiB free
+ds4: CUDA2 layers [17, 36] (tensor parallel 2, part 0): weights 2.05 GB, experts 18.61 GB (2453 of 7680 in VRAM), caches 0.54 GB, 416 MiB free
+ds4: CUDA3 layers [17, 36] (tensor parallel 2, part 1): weights 2.05 GB, experts 18.61 GB (2453 of 7680 in VRAM), caches 0.54 GB, 304 MiB free
+ds4 slots: folder /home/aisever/models/DeepSeek-V4.1-Flash-1017-EXL3-2.9bpw-UNCENSORED/maya-ds4/slots: 60 conversation(s) kept from earlier runs (2.41 GB)
+ds4 slots: 3 shared start(s) kept from earlier runs (0.05 GB): a new conversation behind one of them reads only its own part
+ds4 slots: RAM conversation budget: 3.76 GB (LRU states spill to the folder; one RAM slot is always kept)
+--- bench.py
+[profE0b] decode tok/s: 51.4 / 48.3 / 51.3  mean 50.33  draft acc 74.2%  prefill 902.2 tok/s (8537 tok)  cache hit 83.1%
+--- decode matrix (SAMPLES=4)
+prose  normal: decode 47.2, 49.4, 47.4, 49.5 -> mean 48.4, max 49.5 tok/s | drafts kept 0%
+prose  greedy: decode 50.4, 51.3, 52.1, 52.7 -> mean 51.6, max 52.7 tok/s | drafts kept 0%
+code   normal: decode 41.3, 50.6, 52.3, 56.1 -> mean 50.1, max 56.1 tok/s | drafts kept 0%
+code   greedy: decode 61.7, 61.1, 63.1, 66.6 -> mean 63.1, max 66.6 tok/s | drafts kept 0%
+json   normal: decode 51.3, 66.0, 79.2, 81.9 -> mean 69.6, max 81.9 tok/s | drafts kept 0%
+json   greedy: decode 90.2, 91.5, 106.1, 91.8 -> mean 94.9, max 106.1 tok/s | drafts kept 0%
+table  normal: decode 75.4, 86.8, 79.0, 96.1 -> mean 84.3, max 96.1 tok/s | drafts kept 0%
+table  greedy: decode 100.7, 96.1, 101.1, 107.4 -> mean 101.3, max 107.4 tok/s | drafts kept 0%
+--- per-request expert cache hit (journal, since the matrix began): time tok/s hit% n
+Nov 28 09:14:30 ai python[684790]: 09:14:30 [maya] done: 45 tokens in 10 s (47.0 tok/s) (stop, cancel=False), expert cac
+Nov 28 09:16:08 ai python[684790]: 09:16:08 [maya] done: 16 tokens in 0 s (47.5 tok/s) (length, cancel=False), expert ca
+Nov 28 09:16:42 ai python[684790]: 09:16:42 [maya] done: 400 tokens in 9 s (47.2 tok/s) (length, cancel=False), expert c
+Nov 28 09:17:11 ai python[684790]: 09:17:11 [maya] done: 400 tokens in 8 s (49.5 tok/s) (length, cancel=False), expert c
+Nov 28 09:17:39 ai python[684790]: 09:17:39 [maya] done: 400 tokens in 8 s (52.1 tok/s) (length, cancel=False), expert c
+Nov 28 09:18:10 ai python[684790]: 09:18:10 [maya] done: 400 tokens in 8 s (50.6 tok/s) (length, cancel=False), expert c
+Nov 28 09:18:36 ai python[684790]: 09:18:36 [maya] done: 400 tokens in 7 s (61.7 tok/s) (length, cancel=False), expert c
+Nov 28 09:18:59 ai python[684790]: 09:18:59 [maya] done: 400 tokens in 6 s (66.6 tok/s) (length, cancel=False), expert c
+Nov 28 09:19:24 ai python[684790]: 09:19:24 [maya] done: 400 tokens in 5 s (79.2 tok/s) (length, cancel=False), expert c
+Nov 28 09:19:43 ai python[684790]: 09:19:43 [maya] done: 400 tokens in 4 s (91.5 tok/s) (length, cancel=False), expert c
+Nov 28 09:20:02 ai python[684790]: 09:20:02 [maya] done: 400 tokens in 7 s (75.4 tok/s) (length, cancel=False), expert c
+Nov 28 09:20:20 ai python[684790]: 09:20:20 [maya] done: 400 tokens in 4 s (96.1 tok/s) (length, cancel=False), expert c
+Nov 28 09:20:37 ai python[684790]: 09:20:37 [maya] done: 400 tokens in 4 s (101.1 tok/s) (length, cancel=False), expert 
+=== profE0b done 09:20:44
+rc=0

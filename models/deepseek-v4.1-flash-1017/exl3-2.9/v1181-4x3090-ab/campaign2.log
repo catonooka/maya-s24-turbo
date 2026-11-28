@@ -1,0 +1,17 @@
+=== Thu Nov 26 07:52:51 PM UTC 2026 campaign start: rounds R3+DS4_CHUNK_AUTO=1,R3+DS4_YOCO_FLOW=1,R3+arg:--prefill-chunk=16384,R1+MAYA_DS4_AR2_DECODE=1 ===
+engine: 55691104 Nov 26 19:30
+{ "src": "a0055d2fc7970704", "archs": [  86 ], "gpu_ids": [  0,  1,  2,  3 ], "nvcc": "/usr/local/cuda/bin/nvcc", "host_compiler": null, "llama": "/home/aisever/maya-ds4-v1181/third_party/llama.cpp", "lib_dirs": [  "/usr/local/cuda-13.4/lib64",  "/usr/local/cuda-13.4/targets/x86_64-linux/lib" ], "da
+
+=== Thu Nov 26 07:52:51 PM UTC 2026 round R3+DS4_CHUNK_AUTO=1 ===
+config: /home/aisever/maya-ds4-v1181/dsv41-uncens-4x3090.json | env: {'DS4_DSPARK_SAMPLE': '1', 'MAYA_DS4_AR2_DECODE': '2', 'DS4_SPLIT': '17,20,3@0', 'DS4_CHUNK_AUTO': '1'} | dspark-conf: 0.35
+[R3+DS4_CHUNK_AUTO=1] decode tok/s: 45.0 / 43.4 / 45.2  mean 44.53  draft acc 65.6%  prefill 687.3 tok/s (8537 tok)  cache hit 81.6%
+=== Thu Nov 26 07:55:35 PM UTC 2026 round R3+DS4_YOCO_FLOW=1 ===
+config: /home/aisever/maya-ds4-v1181/dsv41-uncens-4x3090.json | env: {'DS4_DSPARK_SAMPLE': '1', 'MAYA_DS4_AR2_DECODE': '2', 'DS4_SPLIT': '17,20,3@0', 'DS4_YOCO_FLOW': '1'} | dspark-conf: 0.35
+[R3+DS4_YOCO_FLOW=1] decode tok/s: 45.7 / 43.7 / 48.4  mean 45.93  draft acc 68.5%  prefill 906.6 tok/s (8537 tok)  cache hit 81.2%
+=== Thu Nov 26 07:58:13 PM UTC 2026 round R3+arg:--prefill-chunk=16384 ===
+config: /home/aisever/maya-ds4-v1181/dsv41-uncens-4x3090.json | env: {'DS4_DSPARK_SAMPLE': '1', 'MAYA_DS4_AR2_DECODE': '2', 'DS4_SPLIT': '17,20,3@0'} | dspark-conf: 0.35
+[R3+arg:--prefill-chunk=16384] decode tok/s: 42.0 / 42.2 / 42.6  mean 42.27  draft acc 67.6%  prefill 892.2 tok/s (8537 tok)  cache hit 78.8%
+=== Thu Nov 26 08:01:00 PM UTC 2026 round R1+MAYA_DS4_AR2_DECODE=1 ===
+config: /home/aisever/maya-ds4-v1181/dsv41-uncens-4x3090.json | env: {'DS4_DSPARK_SAMPLE': '1', 'MAYA_DS4_AR2_DECODE': '1'} | dspark-conf: 0.35
+[R1+MAYA_DS4_AR2_DECODE=1] decode tok/s: 46.5 / 42.0 / 45.4  mean 44.63  draft acc 69.2%  prefill 830.6 tok/s (8537 tok)  cache hit 81.4%
+=== Thu Nov 26 08:03:43 PM UTC 2026 campaign done ===

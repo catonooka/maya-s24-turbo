@@ -1,0 +1,25 @@
+config: /home/aisever/maya-ds4-v1181/dsv41-uncens-4x3090.json | env: {'DS4_DSPARK_SAMPLE': '1', 'DS4_YOCO_FLOW': '1', 'MAYA_DS4_AR2_DECODE': '1', 'DS4_SPLIT': '17,20,3@0', 'MAYA_DS4_DEFER_LANE': '2', 'MAYA_DS4_SLOT_CAP': '32', 'MAYA_DS4_SLOT_RAM_GB': '3.5', 'MAYA_DS4_SLOT_GB': '64', 'MAYA_DS4_PREFIX_KEEP': '10', 'MAYA_DS4_PREFIX_GB': '4', 'DS4_RECENT': '48'} | dspark-conf: 0.35
+config: 1048576 parallel 1 {'DS4_CACHE_THREADS': '4', 'DS4_RECENT': '48'}
+Sat Nov 28 09:26:44 AM UTC 2026
+up after ~76 s: 09:28:04; BOOT FAIL lines in this boot: 0
+ds4: CUDA0 layers [0, 16] and [37, 40] (tensor parallel 2, part 0) + head + blocks 0: weights 2.36 GB, experts 17.81 GB (1552 of 7808 in VRAM), caches 0.88 GB, 288 MiB free
+ds4: CUDA1 layers [0, 16] and [37, 42] (tensor parallel 2, part 1) + blocks 1,2: weights 2.36 GB, experts 17.83 GB (1552 of 7936 in VRAM), caches 0.88 GB, 300 MiB free
+ds4: CUDA2 layers [17, 36] (tensor parallel 2, part 0): weights 2.05 GB, experts 18.61 GB (2134 of 7680 in VRAM), caches 0.54 GB, 396 MiB free
+ds4: CUDA3 layers [17, 36] (tensor parallel 2, part 1): weights 2.05 GB, experts 18.61 GB (2134 of 7680 in VRAM), caches 0.54 GB, 286 MiB free
+ds4 slots: 3 shared start(s) kept from earlier runs (0.05 GB): a new conversation behind one of them reads only its own part
+ds4 slots: RAM conversation budget: 3.76 GB (LRU states spill to the folder; one RAM slot is always kept)
+--- bench.py
+[recent48] decode tok/s: 52.6 / 48.9 / 56.0  mean 52.5  draft acc 78.1%  prefill 907.7 tok/s (8537 tok)  cache hit 81.4%
+--- decode matrix (SAMPLES=4)
+prose  normal: decode 49.5, 50.0, 50.4, 50.7 -> mean 50.1, max 50.7 tok/s | drafts kept 0%
+prose  greedy: decode 53.7, 52.7, 51.4, 49.3 -> mean 51.8, max 53.7 tok/s | drafts kept 0%
+code   normal: decode 42.9, 50.5, 56.5, 56.3 -> mean 51.5, max 56.5 tok/s | drafts kept 0%
+code   greedy: decode 59.5, 58.1, 62.5, 59.6 -> mean 59.9, max 62.5 tok/s | drafts kept 0%
+json   normal: decode 57.6, 68.9, 74.6, 89.2 -> mean 72.6, max 89.2 tok/s | drafts kept 0%
+json   greedy: decode 95.8, 78.2, 107.5, 94.3 -> mean 94.0, max 107.5 tok/s | drafts kept 0%
+table  normal: decode 77.7, 87.6, 98.3, 96.5 -> mean 90.0, max 98.3 tok/s | drafts kept 0%
+table  greedy: decode 83.7, 89.6, 95.0, 89.4 -> mean 89.4, max 95.0 tok/s | drafts kept 0%
+--- per-request lane share (400-token requests since the matrix began): tok/s lane%
+B n= 59.5/12.1% B g= 57.6/20.0% pr n1= 68.9/11.6% pr n2= 74.6/9.6% pr n3= 89.2/7.9% pr n4= 95.8/6.5% pr g1= 78.2/6.3% pr g2=107.5/5.3% pr g3= 94.3/4.5% pr g4= 77.7/11.8% co n1= 87.6/5.6% co n2= 98.3/5.0% co n3= 96.5/4.9% co n4= 83.7/4.3% co g1= 89.6/3.8% co g2= 95.0/3.4% co g3= 89.4/3.1%
+=== recent48 done 09:35:23
+rc=0

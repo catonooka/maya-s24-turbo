@@ -1,0 +1,41 @@
+=== Fri Nov 27 10:07:21 AM UTC 2026 campaign start: rounds R1+MAYA_DS4_DSPARK_CUM=0.5+DS4_YOCO_FLOW=1+MAYA_DS4_AR2_DECODE=1+DS4_SPLIT=17_20_3@0,R1+MAYA_DS4_DSPARK_CUM=0.5+DS4_YOCO_FLOW=1+MAYA_DS4_AR2_DECODE=1+DS4_SPLIT=17_20_3@0 ===
+engine: 55691104 Nov 27 09:58
+{ "src": "a0055d2fc7970704", "archs": [  86 ], "gpu_ids": [  0,  1,  2,  3 ], "nvcc": "/usr/local/cuda/bin/nvcc", "host_compiler": null, "llama": "/home/aisever/maya-ds4-v1181/third_party/llama.cpp", "lib_dirs": [  "/usr/local/cuda-13.4/lib64",  "/usr/local/cuda-13.4/targets/x86_64-linux/lib" ], "da
+
+=== Fri Nov 27 10:07:21 AM UTC 2026 round R1+MAYA_DS4_DSPARK_CUM=0.5+DS4_YOCO_FLOW=1+MAYA_DS4_AR2_DECODE=1+DS4_SPLIT=17_20_3@0 ===
+config: /home/aisever/maya-ds4-v1181/dsv41-uncens-4x3090.json | env: {'DS4_DSPARK_SAMPLE': '1', 'DS4_YOCO_FLOW': '1', 'MAYA_DS4_AR2_DECODE': '1', 'DS4_SPLIT': '17,20,3@0'} | dspark-conf: 0.35
+[R1+MAYA_DS4_DSPARK_CUM=0.5+DS4_YOCO_FLOW=1+MAYA_DS4_AR2_DECODE=1+DS4_SPLIT=17_20_3@0] BOOT FAIL
+[maya] thinking level when a request names none: high
+[maya] thinking budget: 32768 tokens (then the answer)
+[maya] model management: on (/models/load, /models/unload, /models/sse)
+ds4 slots: folder /home/aisever/models/DeepSeek-V4.1-Flash-1017-EXL3-2.9bpw-UNCENSORED/maya-ds4/slots: 88 conversation(s) kept from earlier runs (1.98 GB)
+maya ds4 serve: 2 conversations at once (--parallel): GEN needs rid=<id>; STOP <rid>
+[maya] sessions: folder /home/aisever/models/DeepSeek-V4.1-Flash-1017-EXL3-2.9bpw-UNCENSORED/maya-ds4/slots: 88 conversation(s) kept from earlier runs (1.98 GB)
+ready: http://127.0.0.1:8080/v1  (OpenAI: /v1/chat/completions, /v1/responses, Anthropic: /v1/messages, context 262144 tokens, images on)
+       open http://127.0.0.1:8080/ in a browser to chat; close this window to stop the model
+       from other devices: http://192.168.1.105:8080/   (API: http://192.168.1.105:8080/v1)
+       WARNING: no API key - anyone on your network can use this model. Add "api_key": "..." to the config (clients send it as their API key; the web page asks for it)
+maya ds4 serve: prompt read: 16 tokens in 0.5 s; VRAM free CUDA0 0.3 of 23.6, CUDA1 0.3 of 23.6, CUDA2 0.4 of 23.6, CUDA3 0.3 of 23.6 GB before, 0.3, 0.3, 0.4, 0.3 after
+maya ds4 serve: request 1: prompt 16 tokens = 0 reused + 16 read in 525 ms (30.5 tok/s), 9 generated in 413 ms (21.81 tok/s, 0 conversations running; drafts 7 of 10 kept)
+[maya] done: 9 tokens in 1 s (21.8 tok/s) (stop, cancel=False), expert cache 59.7% hit
+[maya] stopping (SIGTERM): the engine ends
+[maya] the GPU readings' NVML reader stopped (its pipe broke ([Errno 32] Broken pipe): it had ended, killed by SIGTERM); starting it again
+=== Fri Nov 27 10:22:23 AM UTC 2026 round R1+MAYA_DS4_DSPARK_CUM=0.5+DS4_YOCO_FLOW=1+MAYA_DS4_AR2_DECODE=1+DS4_SPLIT=17_20_3@0 ===
+config: /home/aisever/maya-ds4-v1181/dsv41-uncens-4x3090.json | env: {'DS4_DSPARK_SAMPLE': '1', 'DS4_YOCO_FLOW': '1', 'MAYA_DS4_AR2_DECODE': '1', 'DS4_SPLIT': '17,20,3@0'} | dspark-conf: 0.35
+[R1+MAYA_DS4_DSPARK_CUM=0.5+DS4_YOCO_FLOW=1+MAYA_DS4_AR2_DECODE=1+DS4_SPLIT=17_20_3@0] BOOT FAIL
+[maya] thinking level when a request names none: high
+[maya] thinking budget: 32768 tokens (then the answer)
+[maya] model management: on (/models/load, /models/unload, /models/sse)
+ds4 slots: folder /home/aisever/models/DeepSeek-V4.1-Flash-1017-EXL3-2.9bpw-UNCENSORED/maya-ds4/slots: 88 conversation(s) kept from earlier runs (1.98 GB)
+maya ds4 serve: 2 conversations at once (--parallel): GEN needs rid=<id>; STOP <rid>
+[maya] sessions: folder /home/aisever/models/DeepSeek-V4.1-Flash-1017-EXL3-2.9bpw-UNCENSORED/maya-ds4/slots: 88 conversation(s) kept from earlier runs (1.98 GB)
+ready: http://127.0.0.1:8080/v1  (OpenAI: /v1/chat/completions, /v1/responses, Anthropic: /v1/messages, context 262144 tokens, images on)
+       open http://127.0.0.1:8080/ in a browser to chat; close this window to stop the model
+       from other devices: http://192.168.1.105:8080/   (API: http://192.168.1.105:8080/v1)
+       WARNING: no API key - anyone on your network can use this model. Add "api_key": "..." to the config (clients send it as their API key; the web page asks for it)
+maya ds4 serve: prompt read: 16 tokens in 0.5 s; VRAM free CUDA0 0.3 of 23.6, CUDA1 0.3 of 23.6, CUDA2 0.4 of 23.6, CUDA3 0.3 of 23.6 GB before, 0.3, 0.3, 0.4, 0.3 after
+maya ds4 serve: request 1: prompt 16 tokens = 0 reused + 16 read in 525 ms (30.5 tok/s), 9 generated in 413 ms (21.81 tok/s, 0 conversations running; drafts 7 of 10 kept)
+[maya] done: 9 tokens in 1 s (21.8 tok/s) (stop, cancel=False), expert cache 59.7% hit
+[maya] stopping (SIGTERM): the engine ends
+[maya] the GPU readings' NVML reader stopped (its pipe broke ([Errno 32] Broken pipe): it had ended, killed by SIGTERM); starting it again
+=== Fri Nov 27 10:37:25 AM UTC 2026 campaign done ===

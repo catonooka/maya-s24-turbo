@@ -1,0 +1,6 @@
+== pf boot1-first 2026-11-28 03:44:52
+request: prompt 11255 tokens read, 0 reused, 15.43 s at 730 tok/s, wall 15.85 s | answer: 'velvet-otter-42' | HIT
+  ds4: kept a 11234-token shared start (0.02 GB in RAM in 0.01 s); 1 kept, 0.02 GB
+== pf boot2-again 2026-11-28 03:46:29
+request: prompt 21 tokens read, 11234 reused, 0.74 s at 28 tok/s, wall 1.20 s | answer: 'velvet-otter-42' | HIT
+  ds4: took back a 11234-token shared start (0.01 s)

@@ -1,0 +1,55 @@
+config: 1048576 parallel 1 {'MAYA_DS4_SLOT_KEEP': '1', 'MAYA_DS4_SLOT_CAP': '32', 'MAYA_DS4_SLOT_RAM_GB': '3.5', 'MAYA_DS4_SLOT_GB': '64', 'MAYA_DS4_PREFIX_KEEP': '10', 'MAYA_DS4_PREFIX_GB': '4'}
+Sat Nov 28 08:24:05 AM UTC 2026
+up after ~76 s: 08:25:26; BOOT FAIL lines in this boot: 0
+ds4: CUDA0 layers [0, 16] and [37, 40] (tensor parallel 2, part 0) + head + blocks 0: weights 2.36 GB, experts 17.81 GB (1878 of 7808 in VRAM), caches 0.88 GB, 308 MiB free
+ds4: CUDA1 layers [0, 16] and [37, 42] (tensor parallel 2, part 1) + blocks 1,2: weights 2.36 GB, experts 17.82 GB (1878 of 7936 in VRAM), caches 0.88 GB, 318 MiB free
+ds4: CUDA2 layers [17, 36] (tensor parallel 2, part 0): weights 2.05 GB, experts 18.61 GB (2451 of 7680 in VRAM), caches 0.54 GB, 412 MiB free
+ds4: CUDA3 layers [17, 36] (tensor parallel 2, part 1): weights 2.05 GB, experts 18.61 GB (2451 of 7680 in VRAM), caches 0.54 GB, 300 MiB free
+ds4 slots: folder /home/aisever/models/DeepSeek-V4.1-Flash-1017-EXL3-2.9bpw-UNCENSORED/maya-ds4/slots: 39 conversation(s) kept from earlier runs (1.15 GB)
+ds4 slots: 1 shared start(s) kept from earlier runs (0.02 GB): a new conversation behind one of them reads only its own part
+ds4 slots: RAM conversation budget: 3.76 GB (LRU states spill to the folder; one RAM slot is always kept)
+ready: http://127.0.0.1:8080/v1  (OpenAI: /v1/chat/completions, /v1/responses, Anthropic: /v1/messages, context 1048576 tokens, images on)
+--- bench.py (standard decode / prefill)
+[final1m] decode tok/s: 54.5 / 49.0 / 51.4  mean 51.63  draft acc 75.6%  prefill 931.7 tok/s (8537 tok)  cache hit 80.2%
+--- decode matrix (prose / code / json / table, normal vs greedy)
+prose  normal: decode 50.5, 50.6 -> mean 50.5, max 50.6 tok/s | drafts kept 0%
+prose  greedy: decode 51.6, 51.9 -> mean 51.8, max 51.9 tok/s | drafts kept 0%
+code   normal: decode 44.5, 54.8 -> mean 49.6, max 54.8 tok/s | drafts kept 0%
+code   greedy: decode 56.0, 62.2 -> mean 59.1, max 62.2 tok/s | drafts kept 0%
+json   normal: decode 50.0, 60.3 -> mean 55.1, max 60.3 tok/s | drafts kept 0%
+json   greedy: decode 76.9, 82.8 -> mean 79.8, max 82.8 tok/s | drafts kept 0%
+table  normal: decode 74.4, 75.7 -> mean 75.1, max 75.7 tok/s | drafts kept 0%
+table  greedy: decode 97.1, 101.1 -> mean 99.1, max 101.1 tok/s | drafts kept 0%
+--- concurrency at parallel 1 (two requests: queued or together?)
+F1M story C2: ok 2/2 (errs 0) | decode tok/s each: min 40.9 med 42.0 max 42.0 | aggregate 36.1 tok/s (600 tok in 16.6 s) | prompt 85 tok read, per-request read ms: min 939 med 1190 max 1190 | wall each: min 8.5 med 16.6 max 16.6 s
+--- context / prefix / park verification
+== ctx1m 2026-11-28 08:31:03
+  ds4 slots: RAM conversations: 0.19 GB / 3.76 GB; 4 in RAM, 39 in the folder
+  ds4 slots: saved a 61207-token conversation (0.07 GB in RAM in 0.0 s); 5 in RAM, 39 in /home/aisever/models/DeepSeek-V4.1-Flash-1017-EXL3-2.9bpw-UNCENSORED/maya-ds4/slots
+  ds4 slots: RAM conversations: 0.26 GB / 3.76 GB; 5 in RAM, 39 in the folder
+  ds4 slots: saved a 61207-token conversation (0.07 GB in RAM in 0.0 s); 6 in RAM, 39 in /home/aisever/models/DeepSeek-V4.1-Flash-1017-EXL3-2.9bpw-UNCENSORED/maya-ds4/slots
+  ds4 slots: RAM conversations: 0.33 GB / 3.76 GB; 6 in RAM, 39 in the folder
+needle ~300K: prompt 286054 tokens read 0 reused, at 1086 tok/s, 263.4 s | answer: "(1) The vault access passphrase for the north wing is 'copper-otter-7731'. (2) The interim library director is Dr. Marisol Vegter-Thorne." | HIT both
+harness A (first time, system ~12K): read 10115 tokens at 677 tok/s, 14.9 s
+unrelated harness B (parks A): read 10690 tokens at 709 tok/s, 15.1 s
+harness A again, NEW conversation: read 11 tokens = 10100 reused, 0.24 s -> 'Red, green, blue.'
+conv A turn 1 (57719 tokens): 46.2 s
+conv B (parks A): 55054 tokens, 45.6 s
+conv A turn 2 (back from the tier): read 16 tokens = 57758 reused, 0.38 s, wall 1.25 s -> 'Here are two proper nouns from the text:\n\n- **Clement XIV** (the pope elected in'
+--- engine lines
+  ds4 slots: saved a 10124-token conversation (0.02 GB in RAM in 0.0 s); 8 in RAM, 39 in /home/aisever/models/DeepSeek-V4.1-Flash-1017-EXL3-2.9bpw-UNCENSORED/maya-ds4/slots
+  ds4 slots: RAM conversations: 0.63 GB / 3.76 GB; 8 in RAM, 39 in the folder
+  ds4: kept a 10675-token shared start (0.02 GB in RAM in 0.01 s); 3 kept, 0.05 GB
+  ds4 slots: saved a 10699-token conversation (0.02 GB in RAM in 0.0 s); 9 in RAM, 39 in /home/aisever/models/DeepSeek-V4.1-Flash-1017-EXL3-2.9bpw-UNCENSORED/maya-ds4/slots
+  ds4 slots: RAM conversations: 0.66 GB / 3.76 GB; 9 in RAM, 39 in the folder
+  ds4: took back a 10100-token shared start (0.01 s)
+  ds4 slots: saved a 10118-token conversation (0.02 GB in RAM in 0.0 s); 10 in RAM, 39 in /home/aisever/models/DeepSeek-V4.1-Flash-1017-EXL3-2.9bpw-UNCENSORED/maya-ds4/slots
+  ds4 slots: RAM conversations: 0.68 GB / 3.76 GB; 10 in RAM, 39 in the folder
+  ds4 slots: saved a 57758-token conversation (0.07 GB in RAM in 0.0 s); 11 in RAM, 39 in /home/aisever/models/DeepSeek-V4.1-Flash-1017-EXL3-2.9bpw-UNCENSORED/maya-ds4/slots
+  ds4 slots: RAM conversations: 0.75 GB / 3.76 GB; 11 in RAM, 39 in the folder
+  ds4 slots: saved a 55093-token conversation (0.07 GB in RAM in 0.0 s); 12 in RAM, 39 in /home/aisever/models/DeepSeek-V4.1-Flash-1017-EXL3-2.9bpw-UNCENSORED/maya-ds4/slots
+  ds4 slots: RAM conversations: 0.81 GB / 3.76 GB; 12 in RAM, 39 in the folder
+  ds4 slots: took back a 57758-token conversation from RAM (0.0 s); 16 new tokens to read
+  [maya] sessions: took back a 57758-token conversation from RAM (0.0 s); 16 new tokens to read
+=== final1m done 08:37:35
+rc=0

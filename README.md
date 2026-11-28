@@ -17,6 +17,16 @@ decode 30.8-32.5 t/s warm / prefill 835 t/s @103k, a verified multi-GPU prompt-s
 LAN serving with four thinking tiers, and the two stream-timeout fixes that stop idle-timeout
 kills on streaming clients (queue heartbeats + streamed tool arguments). See the History log below.
 
+Newest (2026-11-26..28): the **4× RTX 3090 EXL3-2.9 UNCENSORED campaign on upstream v1.1.81**
+([`models/deepseek-v4.1-flash-1017/exl3-2.9/v1181-4x3090-ab/`](models/deepseek-v4.1-flash-1017/exl3-2.9/v1181-4x3090-ab/)):
+the same 320B-class MoE (dealignai pack) at **50-52 t/s decode** (prose 48.4 / code 50.1 / JSON 69.6 / table 84.3 normal;
+51.6-101.3 greedy), **prefill 900-930 t/s @8.5K, 1,100-1,270 @32K-128K**, a **1M-token context in VRAM** with 3.76 GB of
+parked conversations in RAM (~3.9M tokens) and 10 harness prefixes kept on disk (a 12K system prompt: 15.4 s cold ->
+0.74 s after a restart). From a 38.5 t/s stock start: 33 knob rounds, then engine patches (lane deferral depth 2,
+prefixes on disk), each accepted only on a control-candidate-control bench with parity + needle gates; every lever
+measured and the rejected ones logged, including the host audit that showed the CPU lane is bound by the 2-CCD fabric
+(~75 GB/s), not by the DRAM (verified at 3200 MT/s from the controller's register).
+
 This is a **tuning + verification record** on top of [mw00/project-maya](https://github.com/mw00/project-maya),
 the engine that makes running GLM-5.3-Flash on consumer GPUs possible at all.
 All credit for the engine, the Maya-S24 quant, the MTP drafting, KV streaming, and the
@@ -116,6 +126,10 @@ models/                          one folder per MODEL, one subfolder per QUANT (
     maya-s-gguf/                 earlier DSV41 campaign (748B, S24-class quant)
     exl3-2.9/                    DSV41 EXL3-2.9 campaign: research→apply ladder, receipts, quality gates,
                                  LAN tutorial, rig writeups, stream-timeout patches + fix docs
+    exl3-2.9/v1181-4x3090-ab/   4x3090 v1.1.81 campaign (2026-11-26..28): PLAN.md + RESULTS.md (every lever, dated),
+                                 results.jsonl (120 bench rows), campaign logs, engine patches (served pf 708de1b2 +
+                                 the not-merged eg-ahead), tools/ (bench gates, layout tests, DRAM/fabric audit),
+                                 config/ (the served 1M x 1 json), bench.py + mkconfig.py + the systemd unit
 tuning/           lever history, launcher, config snapshot, official bench logs
 benchkit/         self-benchmark toolkit (model-authored, human-reviewed)
 results/          full_results.json, functest 8/8, monitor samples, HTML report
@@ -128,6 +142,63 @@ Live engine tree: `~/maya-glm3` (worktree, branch `glm3-3090x3` = upstream v1.1.
 canonical copies; the worktree mirrors them.
 
 ## History log
+
+### 2026-11-26..28 — DeepSeek-V4.1-Flash-1017 EXL3-2.9 UNCENSORED on 4× RTX 3090 (upstream v1.1.81): 38.5 → 50-52 t/s decode, 1M × 1 layout
+
+Record: [`v1181-4x3090-ab/PLAN.md`](models/deepseek-v4.1-flash-1017/exl3-2.9/v1181-4x3090-ab/PLAN.md) (rules + ledger, one row a step)
+and [`RESULTS.md`](models/deepseek-v4.1-flash-1017/exl3-2.9/v1181-4x3090-ab/RESULTS.md) (dated sections, numbers, log lines to look for).
+Pack: dealignai `DeepSeek-V4.1-Flash-1017-EXL3-2.9bpw-UNCENSORED` (147 GB of routed experts, 43 layers x 384 experts, k=6).
+Engine: a worktree of upstream rel-1181 (v1.1.81); the served build is `perf/prefix-files` 708de1b2
+(= v1.1.81 + 3 commits, `patches/engine-v1.1.81-to-pf-708de1b2-served.patch`). Protocol: fresh boot, warm-up, 3 decode
+prompts + one cold 8.5K prompt (bench.py); a code step is accepted only when it beats BOTH control pairs by >= 3% with
+no prompt regressing > 3%, and passes parity (flag on vs off of the same build, deterministic), the needle and the unit
+tests; a config term is judged on 2 boots each, inside one block (boot-to-boot spread 48.4-52.5 on one profile).
+
+- **11-26 - the knob ladder (33 rounds, [results.jsonl](models/deepseek-v4.1-flash-1017/exl3-2.9/v1181-4x3090-ab/results.jsonl)).**
+  Baseline: the old fork engine 39.33, v1.1.81 stock 38.47 t/s. The DSpark tuning is the whole win: `MAYA_DS4_DSPARK_CUM`
+  0.15 -> 0.5 (curve: 0.25 61% kept / 43.7, 0.5 80% / 46.8, 0.8 85% / 40.7, 1.0 42% / 33.9) + `DS4_DSPARK_SAMPLE=1` +
+  `--dspark-conf 0.35` -> 44.8-46.8, drafts kept 49 -> 75-80%. Layout `DS4_SPLIT=17,20,3@0` (balanced n@g per pair;
+  starving the riser pair: 37 / 31 t/s), `DS4_YOCO_FLOW=1`, `MAYA_DS4_AR2_DECODE=1` -> **44.5 t/s served**, prefill 900.
+  No / negative: `DS4_CHUNK_AUTO` (-25% prefill), `--prefill-chunk 16384` (-2.6 decode), `--tp 1` (38.5), AR_P2P, drafter on
+  group 1, `DS4_CACHE_THREADS` 8/16, `AR2_DECODE=2`, a 350 W cap (+0.7%, kept 225 W). v1.1.83 fetched later, not adopted.
+- **11-27 - decode anatomy and the CPU lane** (PLAN phases 1-4; the live round: ~67 ms, ~3 tokens; the lane's cost is the
+  lead stream waiting, not host stalls - `tools/gapcov.py` before any "host stall" claim). **P1d `MAYA_DS4_DEFER_LANE=1`**
+  (a window's MoE layer runs without the lane's part on the critical path) 44.5 -> **49.8**, accepted; **depth 2**
+  (`perf/defer-depth` 9bbcf062) -> **53.1 on the control pair**, accepted and served; depth 3 = noise, rolled back.
+  Closed: P3b-i/iii, P2a, P4 (`--tp 4`: slower, banned), P2b, P1b, P1c, perf/win-pipe, perf/win32 (32-row prefill windows
+  blocked by the vendored EXL3 GEMV's 16-row limit), D1 DSpark drafter overlay (-2.4%), K5 dense overlay (+1-2.8%, under
+  the bar, twice), drafter confidence sweep (flat), reserve slot (no gain), `MAYA_DS4_DRAFT_COST` (no change).
+  Engram: disk-latency bound (a cold row ~200 us on NVMe), knobs dead; the 203 GB table cannot be RAM-locked.
+  Decode matrix ([tools/decode_matrix.py](models/deepseek-v4.1-flash-1017/exl3-2.9/v1181-4x3090-ab/tools/decode_matrix.py), prose / code / JSON / table,
+  normal + greedy) and the long-prefill figures (32K-128K: 1,100-1,270 t/s) added to the protocol.
+- **11-27 - context tiers.** 1M VRAM / RAM-parked conversations / 10 harness prefixes (upstream's slots + prefixes):
+  1M x 2 served; the concurrency sweep (C1-C8) -> 6 x 500K served (50.6 / 915); corrected to the user's layout next day.
+- **11-28 - Phase A/B and the 1M x 1 layout.** A1 K5 at 6 x 500K (not accepted, 2nd), A2 `DRAFT_COST` (no change);
+  B1a Engram issue-ahead (`perf/eg-ahead` de30bebb, `patches/engine-eg-ahead-de30bebb-not-merged.patch`): +0.0%, no gain;
+  B1b per-draft issue-ahead impossible (the block drafter has one sync). **B2 prefixes on disk
+  (`perf/prefix-files` 708de1b2): the kept shared starts survive a restart - a 12K harness prefix 15.43 s cold -> 0.74 s
+  first request after a restart, SERVED 03:47.** **L1 the 1M x 1 layout SERVED 08:25:** `--max-context 1048576 --parallel 1`
+  (one conversation, 1M in VRAM: experts 1,878 / 2,451 a GPU, caches 0.88 / 0.54 GB) + `SLOT_RAM_GB=3.5` (3.76 GB parked,
+  ~3.9M tokens, LRU to the slots folder) + 10 prefixes; bench 51.6 / 932 and 50.3 / 902; matrix (4 samples) prose 48.4 / 51.6,
+  code 50.1 / 63.1, JSON 69.6 / 94.9, table 84.3 / 101.3 (peak 107.4); needle 286K HIT at 1,086 t/s; a 58K conversation
+  back from RAM in 0.38 s. L2 expert profile from content corpora (`--profile-run`, 4 corpora mixed): -2 to -8%, REJECTED
+  (a request touches ~200 experts a layer, VRAM holds 94-123: the lane share is structural). L3 `DS4_RECENT=48`: fewer
+  first-contact misses but a wash on normal and -8.5% on greedy tables, NOT ACCEPTED.
+- **11-28 - the host audit.** `MAYA_DS4_EXL3_LEND=1` (the prompt path borrows the recent slots for its chunk buffers):
+  +14% / +11% experts in VRAM, decode +3-8% on structured content, but every prompt pays it back (8.5K: 907-931 -> 728 tok/s,
+  -20%); REJECTED for chat/agent use. DRAM: ~70 GB/s read with 16 threads; the memory controller's ratio register
+  (`tools/dram/smnread.py`, SMN 0x50200 + channel << 20) says **3200 MT/s on all 8 channels** - the memory is fine; the
+  ceiling is the 2-CCD chip (one CCD's link to the I/O die tops at 39.6 GB/s with 4 or 8 threads, both: 75.5), so no BIOS
+  setting changes it and the "2x DRAM" estimate was withdrawn. Pointer chase 106 ns. The engine's threads are unpinned and
+  the scheduler already spreads them over both CCDs (all 16 cores at 100% in a decode).
+- **Served (maya-ds4.service :8080, `config/dsv41-uncens-4x3090.json`):** `R1` env (`DS4_CACHE_THREADS=4`,
+  `MAYA_DS4_Q8_BATCH=1`, `DS4_SLOT_KEEP=1`, `DS4_ENGRAM_CACHE_MB=16384`, `DS4_REQUIRE_ALL_RAM=1`, `DS4_DSPARK_SAMPLE=1`) +
+  `MAYA_DS4_DSPARK_CUM=0.5 DS4_YOCO_FLOW=1 MAYA_DS4_AR2_DECODE=1 DS4_SPLIT=17,20,3@0 MAYA_DS4_DEFER_LANE=2
+  MAYA_DS4_SLOT_CAP=32 MAYA_DS4_SLOT_RAM_GB=3.5 MAYA_DS4_SLOT_GB=64 MAYA_DS4_PREFIX_KEEP=10 MAYA_DS4_PREFIX_GB=4`; args
+  `--tp 2 --dspark on --dspark-conf 0.35 --prefill-chunk 8192 --threads on --mmap-experts off --max-context 1048576
+  --parallel 1`; 4x3090 at 225 W; 50-52 t/s prose, 10-25 W idle.
+- **Left:** the boot warm-up drop-in (`tools/warmup.sh`, written, not installed - needs the owner's yes); a drafter refit on
+  this model's own outputs (days); prefill first-chunk pipelining; Engram in RAM (203 GB, no room).
 
 ### 2026-11-14 — GLM-5.3-Flash 4×3090 upgrade + careful bench (EXL3 tier)
 

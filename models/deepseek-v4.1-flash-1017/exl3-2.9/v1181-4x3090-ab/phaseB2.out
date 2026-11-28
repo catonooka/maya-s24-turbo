@@ -1,0 +1,24 @@
+=== phaseB2 start 03:42:17 on perf/defer-depth 9bbcf062
+prefix_files: all edits applied
+committed 708de1b2:  1 file changed, 112 insertions(+)
+--- stop the server, build
+build rc=0 03:43:40
+b99de45fce727100
+built: binary 404868c06307a252 src b99de45fce727100 worktree perf/prefix-files 708de1b2
+--- boot 1 03:43:40
+boot 1 up 03:44:52; BOOT FAIL lines: 0; from-earlier-runs lines: 0
+== pf boot1-first 2026-11-28 03:44:52
+request: prompt 11255 tokens read, 0 reused, 15.43 s at 730 tok/s, wall 15.85 s | answer: 'velvet-otter-42' | HIT
+  ds4: kept a 11234-token shared start (0.02 GB in RAM in 0.01 s); 1 kept, 0.02 GB
+prefixes folder: 0 files, 
+--- restart -> boot 2 03:45:08
+boot 2 up 03:46:29; BOOT FAIL lines: 0
+ds4 slots: 1 shared start(s) kept from earlier runs (0.02 GB): a new conversation behind one of them reads only its own part
+[maya] sessions: 1 shared start(s) kept from earlier runs (0.02 GB): a new conversation behind one of them reads only its own part
+== pf boot2-again 2026-11-28 03:46:29
+request: prompt 21 tokens read, 11234 reused, 0.74 s at 28 tok/s, wall 1.20 s | answer: 'velvet-otter-42' | HIT
+  ds4: took back a 11234-token shared start (0.01 s)
+--- bench once
+[pf-boot2] decode tok/s: 47.7 / 46.4 / 52.0  mean 48.7  draft acc 76.6%  prefill 890.4 tok/s (8537 tok)  cache hit 78.5%
+=== phaseB2 done 03:47:36 server active worktree perf/prefix-files binary 404868c06307a252
+rc=0

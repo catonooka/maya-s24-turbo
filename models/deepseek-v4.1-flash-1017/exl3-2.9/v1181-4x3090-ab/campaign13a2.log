@@ -1,0 +1,11 @@
+=== Fri Nov 27 10:59:43 AM UTC 2026 campaign start: rounds R1+MAYA_DS4_DSPARK_CUM=0.5+DS4_YOCO_FLOW=1+MAYA_DS4_AR2_DECODE=1+DS4_SPLIT=17_20_3@0,R1+MAYA_DS4_DSPARK_CUM=0.5+DS4_YOCO_FLOW=1+MAYA_DS4_AR2_DECODE=1+DS4_SPLIT=17_20_3@0 ===
+engine: 55691104 Nov 27 09:58
+{ "src": "a0055d2fc7970704", "archs": [  86 ], "gpu_ids": [  0,  1,  2,  3 ], "nvcc": "/usr/local/cuda/bin/nvcc", "host_compiler": null, "llama": "/home/aisever/maya-ds4-v1181/third_party/llama.cpp", "lib_dirs": [  "/usr/local/cuda-13.4/lib64",  "/usr/local/cuda-13.4/targets/x86_64-linux/lib" ], "da
+
+=== Fri Nov 27 10:59:43 AM UTC 2026 round R1+MAYA_DS4_DSPARK_CUM=0.5+DS4_YOCO_FLOW=1+MAYA_DS4_AR2_DECODE=1+DS4_SPLIT=17_20_3@0 ===
+config: /home/aisever/maya-ds4-v1181/dsv41-uncens-4x3090.json | env: {'DS4_DSPARK_SAMPLE': '1', 'DS4_YOCO_FLOW': '1', 'MAYA_DS4_AR2_DECODE': '1', 'DS4_SPLIT': '17,20,3@0'} | dspark-conf: 0.35
+[R1+MAYA_DS4_DSPARK_CUM=0.5+DS4_YOCO_FLOW=1+MAYA_DS4_AR2_DECODE=1+DS4_SPLIT=17_20_3@0] decode tok/s: 45.5 / 43.1 / 48.0  mean 45.53  draft acc 79.0%  prefill 925.7 tok/s (8537 tok)  cache hit 80.1%
+=== Fri Nov 27 11:02:17 AM UTC 2026 round R1+MAYA_DS4_DSPARK_CUM=0.5+DS4_YOCO_FLOW=1+MAYA_DS4_AR2_DECODE=1+DS4_SPLIT=17_20_3@0 ===
+config: /home/aisever/maya-ds4-v1181/dsv41-uncens-4x3090.json | env: {'DS4_DSPARK_SAMPLE': '1', 'DS4_YOCO_FLOW': '1', 'MAYA_DS4_AR2_DECODE': '1', 'DS4_SPLIT': '17,20,3@0'} | dspark-conf: 0.35
+[R1+MAYA_DS4_DSPARK_CUM=0.5+DS4_YOCO_FLOW=1+MAYA_DS4_AR2_DECODE=1+DS4_SPLIT=17_20_3@0] decode tok/s: 46.7 / 41.8 / 47.3  mean 45.27  draft acc 76.2%  prefill 898.9 tok/s (8537 tok)  cache hit 79.7%
+=== Fri Nov 27 11:04:51 AM UTC 2026 campaign done ===

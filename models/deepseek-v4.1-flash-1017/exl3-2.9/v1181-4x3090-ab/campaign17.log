@@ -1,0 +1,104 @@
+=== Fri Nov 27 04:10:02 PM UTC 2026 overlay campaign start: d1=0+k5=0,d1=0+k5=1,d1=0+k5=0,d1=0+k5=1,d1=0+k5=0,d1=0+k5=1 ===
+OVERLAY ROUND d1=0+k5=0 16:10:02
+before: {'d1': 'off', 'k5': 'on'} (192380 names in the index)
+d1: OFF (file renamed .off, 192380 names left in the index)
+k5: OFF (file renamed .off, 192164 names left in the index)
+after: {'d1': 'off', 'k5': 'off'} (192164 names in the index)
+index files missing on disk: none
+pack.py rc 0   exl3_k_map.json: every one of 47844 EXL3 matrices' K agrees
+K5 off: 54 BF16 .weight lines in tensors.txt (kept)
+overlay files in the pack: []
+=== Fri Nov 27 04:10:09 PM UTC 2026 campaign start: rounds R1+MAYA_DS4_DSPARK_CUM=0.5+DS4_YOCO_FLOW=1+MAYA_DS4_AR2_DECODE=1+DS4_SPLIT=17_20_3@0+MAYA_DS4_DEFER_LANE=2 ===
+engine: 55704760 Nov 27 15:43
+{ "src": "53a7767ba0fad12b", "archs": [  86 ], "gpu_ids": [  0,  1,  2,  3 ], "nvcc": "/usr/local/cuda/bin/nvcc", "host_compiler": null, "llama": "/home/aisever/maya-ds4-v1181/third_party/llama.cpp", "lib_dirs": [  "/usr/local/cuda-13.4/lib64",  "/usr/local/cuda-13.4/targets/x86_64-linux/lib" ], "da
+
+=== Fri Nov 27 04:10:09 PM UTC 2026 round R1+MAYA_DS4_DSPARK_CUM=0.5+DS4_YOCO_FLOW=1+MAYA_DS4_AR2_DECODE=1+DS4_SPLIT=17_20_3@0+MAYA_DS4_DEFER_LANE=2 ===
+config: /home/aisever/maya-ds4-v1181/dsv41-uncens-4x3090.json | env: {'DS4_DSPARK_SAMPLE': '1', 'DS4_YOCO_FLOW': '1', 'MAYA_DS4_AR2_DECODE': '1', 'DS4_SPLIT': '17,20,3@0', 'MAYA_DS4_DEFER_LANE': '2'} | dspark-conf: 0.35
+[R1+MAYA_DS4_DSPARK_CUM=0.5+DS4_YOCO_FLOW=1+MAYA_DS4_AR2_DECODE=1+DS4_SPLIT=17_20_3@0+MAYA_DS4_DEFER_LANE=2] decode tok/s: 55.0 / 51.1 / 55.5  mean 53.87  draft acc 78.0%  prefill 931.0 tok/s (8537 tok)  cache hit 81.5%
+=== Fri Nov 27 04:12:35 PM UTC 2026 campaign done ===
+OVERLAY ROUND d1=0+k5=1 16:12:35
+before: {'d1': 'off', 'k5': 'off'} (192164 names in the index)
+d1: OFF (file renamed .off, 192164 names left in the index)
+k5: ON, 216 names -> 0-k5-overlay.safetensors
+after: {'d1': 'off', 'k5': 'on'} (192380 names in the index)
+index files missing on disk: none
+pack.py rc 0   exl3_k_map.json: every one of 47897 EXL3 matrices' K agrees
+K5: dropped 54 BF16 .weight lines from tensors.txt
+overlay files in the pack: ['file 0 0-k5-overlay.safetensors']
+=== Fri Nov 27 04:12:42 PM UTC 2026 campaign start: rounds R1+MAYA_DS4_DSPARK_CUM=0.5+DS4_YOCO_FLOW=1+MAYA_DS4_AR2_DECODE=1+DS4_SPLIT=17_20_3@0+MAYA_DS4_DEFER_LANE=2 ===
+engine: 55704760 Nov 27 15:43
+{ "src": "53a7767ba0fad12b", "archs": [  86 ], "gpu_ids": [  0,  1,  2,  3 ], "nvcc": "/usr/local/cuda/bin/nvcc", "host_compiler": null, "llama": "/home/aisever/maya-ds4-v1181/third_party/llama.cpp", "lib_dirs": [  "/usr/local/cuda-13.4/lib64",  "/usr/local/cuda-13.4/targets/x86_64-linux/lib" ], "da
+
+=== Fri Nov 27 04:12:42 PM UTC 2026 round R1+MAYA_DS4_DSPARK_CUM=0.5+DS4_YOCO_FLOW=1+MAYA_DS4_AR2_DECODE=1+DS4_SPLIT=17_20_3@0+MAYA_DS4_DEFER_LANE=2 ===
+config: /home/aisever/maya-ds4-v1181/dsv41-uncens-4x3090.json | env: {'DS4_DSPARK_SAMPLE': '1', 'DS4_YOCO_FLOW': '1', 'MAYA_DS4_AR2_DECODE': '1', 'DS4_SPLIT': '17,20,3@0', 'MAYA_DS4_DEFER_LANE': '2'} | dspark-conf: 0.35
+[R1+MAYA_DS4_DSPARK_CUM=0.5+DS4_YOCO_FLOW=1+MAYA_DS4_AR2_DECODE=1+DS4_SPLIT=17_20_3@0+MAYA_DS4_DEFER_LANE=2] decode tok/s: 56.0 / 50.2 / 53.3  mean 53.17  draft acc 72.8%  prefill 931.6 tok/s (8537 tok)  cache hit 79.7%
+=== Fri Nov 27 04:15:09 PM UTC 2026 campaign done ===
+OVERLAY ROUND d1=0+k5=0 16:15:09
+before: {'d1': 'off', 'k5': 'on'} (192380 names in the index)
+d1: OFF (file renamed .off, 192380 names left in the index)
+k5: OFF (file renamed .off, 192164 names left in the index)
+after: {'d1': 'off', 'k5': 'off'} (192164 names in the index)
+index files missing on disk: none
+pack.py rc 0   exl3_k_map.json: every one of 47844 EXL3 matrices' K agrees
+K5 off: 54 BF16 .weight lines in tensors.txt (kept)
+overlay files in the pack: []
+=== Fri Nov 27 04:15:15 PM UTC 2026 campaign start: rounds R1+MAYA_DS4_DSPARK_CUM=0.5+DS4_YOCO_FLOW=1+MAYA_DS4_AR2_DECODE=1+DS4_SPLIT=17_20_3@0+MAYA_DS4_DEFER_LANE=2 ===
+engine: 55704760 Nov 27 15:43
+{ "src": "53a7767ba0fad12b", "archs": [  86 ], "gpu_ids": [  0,  1,  2,  3 ], "nvcc": "/usr/local/cuda/bin/nvcc", "host_compiler": null, "llama": "/home/aisever/maya-ds4-v1181/third_party/llama.cpp", "lib_dirs": [  "/usr/local/cuda-13.4/lib64",  "/usr/local/cuda-13.4/targets/x86_64-linux/lib" ], "da
+
+=== Fri Nov 27 04:15:15 PM UTC 2026 round R1+MAYA_DS4_DSPARK_CUM=0.5+DS4_YOCO_FLOW=1+MAYA_DS4_AR2_DECODE=1+DS4_SPLIT=17_20_3@0+MAYA_DS4_DEFER_LANE=2 ===
+config: /home/aisever/maya-ds4-v1181/dsv41-uncens-4x3090.json | env: {'DS4_DSPARK_SAMPLE': '1', 'DS4_YOCO_FLOW': '1', 'MAYA_DS4_AR2_DECODE': '1', 'DS4_SPLIT': '17,20,3@0', 'MAYA_DS4_DEFER_LANE': '2'} | dspark-conf: 0.35
+[R1+MAYA_DS4_DSPARK_CUM=0.5+DS4_YOCO_FLOW=1+MAYA_DS4_AR2_DECODE=1+DS4_SPLIT=17_20_3@0+MAYA_DS4_DEFER_LANE=2] decode tok/s: 51.5 / 47.8 / 55.2  mean 51.5  draft acc 77.4%  prefill 884.7 tok/s (8537 tok)  cache hit 80.9%
+=== Fri Nov 27 04:17:44 PM UTC 2026 campaign done ===
+OVERLAY ROUND d1=0+k5=1 16:17:44
+before: {'d1': 'off', 'k5': 'off'} (192164 names in the index)
+d1: OFF (file renamed .off, 192164 names left in the index)
+k5: ON, 216 names -> 0-k5-overlay.safetensors
+after: {'d1': 'off', 'k5': 'on'} (192380 names in the index)
+index files missing on disk: none
+pack.py rc 0   exl3_k_map.json: every one of 47897 EXL3 matrices' K agrees
+K5: dropped 54 BF16 .weight lines from tensors.txt
+overlay files in the pack: ['file 0 0-k5-overlay.safetensors']
+=== Fri Nov 27 04:17:52 PM UTC 2026 campaign start: rounds R1+MAYA_DS4_DSPARK_CUM=0.5+DS4_YOCO_FLOW=1+MAYA_DS4_AR2_DECODE=1+DS4_SPLIT=17_20_3@0+MAYA_DS4_DEFER_LANE=2 ===
+engine: 55704760 Nov 27 15:43
+{ "src": "53a7767ba0fad12b", "archs": [  86 ], "gpu_ids": [  0,  1,  2,  3 ], "nvcc": "/usr/local/cuda/bin/nvcc", "host_compiler": null, "llama": "/home/aisever/maya-ds4-v1181/third_party/llama.cpp", "lib_dirs": [  "/usr/local/cuda-13.4/lib64",  "/usr/local/cuda-13.4/targets/x86_64-linux/lib" ], "da
+
+=== Fri Nov 27 04:17:52 PM UTC 2026 round R1+MAYA_DS4_DSPARK_CUM=0.5+DS4_YOCO_FLOW=1+MAYA_DS4_AR2_DECODE=1+DS4_SPLIT=17_20_3@0+MAYA_DS4_DEFER_LANE=2 ===
+config: /home/aisever/maya-ds4-v1181/dsv41-uncens-4x3090.json | env: {'DS4_DSPARK_SAMPLE': '1', 'DS4_YOCO_FLOW': '1', 'MAYA_DS4_AR2_DECODE': '1', 'DS4_SPLIT': '17,20,3@0', 'MAYA_DS4_DEFER_LANE': '2'} | dspark-conf: 0.35
+[R1+MAYA_DS4_DSPARK_CUM=0.5+DS4_YOCO_FLOW=1+MAYA_DS4_AR2_DECODE=1+DS4_SPLIT=17_20_3@0+MAYA_DS4_DEFER_LANE=2] decode tok/s: 54.7 / 52.6 / 52.7  mean 53.33  draft acc 77.0%  prefill 916.0 tok/s (8537 tok)  cache hit 81.8%
+=== Fri Nov 27 04:20:18 PM UTC 2026 campaign done ===
+OVERLAY ROUND d1=0+k5=0 16:20:18
+before: {'d1': 'off', 'k5': 'on'} (192380 names in the index)
+d1: OFF (file renamed .off, 192380 names left in the index)
+k5: OFF (file renamed .off, 192164 names left in the index)
+after: {'d1': 'off', 'k5': 'off'} (192164 names in the index)
+index files missing on disk: none
+pack.py rc 0   exl3_k_map.json: every one of 47844 EXL3 matrices' K agrees
+K5 off: 54 BF16 .weight lines in tensors.txt (kept)
+overlay files in the pack: []
+=== Fri Nov 27 04:20:25 PM UTC 2026 campaign start: rounds R1+MAYA_DS4_DSPARK_CUM=0.5+DS4_YOCO_FLOW=1+MAYA_DS4_AR2_DECODE=1+DS4_SPLIT=17_20_3@0+MAYA_DS4_DEFER_LANE=2 ===
+engine: 55704760 Nov 27 15:43
+{ "src": "53a7767ba0fad12b", "archs": [  86 ], "gpu_ids": [  0,  1,  2,  3 ], "nvcc": "/usr/local/cuda/bin/nvcc", "host_compiler": null, "llama": "/home/aisever/maya-ds4-v1181/third_party/llama.cpp", "lib_dirs": [  "/usr/local/cuda-13.4/lib64",  "/usr/local/cuda-13.4/targets/x86_64-linux/lib" ], "da
+
+=== Fri Nov 27 04:20:25 PM UTC 2026 round R1+MAYA_DS4_DSPARK_CUM=0.5+DS4_YOCO_FLOW=1+MAYA_DS4_AR2_DECODE=1+DS4_SPLIT=17_20_3@0+MAYA_DS4_DEFER_LANE=2 ===
+config: /home/aisever/maya-ds4-v1181/dsv41-uncens-4x3090.json | env: {'DS4_DSPARK_SAMPLE': '1', 'DS4_YOCO_FLOW': '1', 'MAYA_DS4_AR2_DECODE': '1', 'DS4_SPLIT': '17,20,3@0', 'MAYA_DS4_DEFER_LANE': '2'} | dspark-conf: 0.35
+[R1+MAYA_DS4_DSPARK_CUM=0.5+DS4_YOCO_FLOW=1+MAYA_DS4_AR2_DECODE=1+DS4_SPLIT=17_20_3@0+MAYA_DS4_DEFER_LANE=2] decode tok/s: 50.8 / 47.4 / 51.7  mean 49.97  draft acc 72.3%  prefill 875.3 tok/s (8537 tok)  cache hit 79.5%
+=== Fri Nov 27 04:22:54 PM UTC 2026 campaign done ===
+OVERLAY ROUND d1=0+k5=1 16:22:54
+before: {'d1': 'off', 'k5': 'off'}
+d1: OFF (file renamed .off)
+k5: ON, 216 names -> 0-k5-overlay.safetensors
+after: {'d1': 'off', 'k5': 'on'} (192545 names in the index)
+index files missing on disk: none
+pack.py rc 0   exl3_k_map.json: every one of 47897 EXL3 matrices' K agrees
+K5: dropped 54 BF16 .weight lines from tensors.txt
+overlay files in the pack: ['file 0 0-k5-overlay.safetensors']
+=== Fri Nov 27 04:22:57 PM UTC 2026 campaign start: rounds R1+MAYA_DS4_DSPARK_CUM=0.5+DS4_YOCO_FLOW=1+MAYA_DS4_AR2_DECODE=1+DS4_SPLIT=17_20_3@0+MAYA_DS4_DEFER_LANE=2 ===
+engine: 55704760 Nov 27 15:43
+{ "src": "53a7767ba0fad12b", "archs": [  86 ], "gpu_ids": [  0,  1,  2,  3 ], "nvcc": "/usr/local/cuda/bin/nvcc", "host_compiler": null, "llama": "/home/aisever/maya-ds4-v1181/third_party/llama.cpp", "lib_dirs": [  "/usr/local/cuda-13.4/lib64",  "/usr/local/cuda-13.4/targets/x86_64-linux/lib" ], "da
+
+=== Fri Nov 27 04:22:57 PM UTC 2026 round R1+MAYA_DS4_DSPARK_CUM=0.5+DS4_YOCO_FLOW=1+MAYA_DS4_AR2_DECODE=1+DS4_SPLIT=17_20_3@0+MAYA_DS4_DEFER_LANE=2 ===
+config: /home/aisever/maya-ds4-v1181/dsv41-uncens-4x3090.json | env: {'DS4_DSPARK_SAMPLE': '1', 'DS4_YOCO_FLOW': '1', 'MAYA_DS4_AR2_DECODE': '1', 'DS4_SPLIT': '17,20,3@0', 'MAYA_DS4_DEFER_LANE': '2'} | dspark-conf: 0.35
+[R1+MAYA_DS4_DSPARK_CUM=0.5+DS4_YOCO_FLOW=1+MAYA_DS4_AR2_DECODE=1+DS4_SPLIT=17_20_3@0+MAYA_DS4_DEFER_LANE=2] decode tok/s: 53.8 / 50.8 / 55.0  mean 53.2  draft acc 75.8%  prefill 907.9 tok/s (8537 tok)  cache hit 80.6%
+=== Fri Nov 27 04:25:23 PM UTC 2026 campaign done ===
+=== Fri Nov 27 04:25:23 PM UTC 2026 overlay campaign done ===

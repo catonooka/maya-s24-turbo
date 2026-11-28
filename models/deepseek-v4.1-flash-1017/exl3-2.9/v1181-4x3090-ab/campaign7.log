@@ -1,0 +1,8 @@
+=== Thu Nov 26 09:08:10 PM UTC 2026 campaign start: rounds R1+MAYA_DS4_DSPARK_CUM=0.5+DS4_YOCO_FLOW=1+DS4_SPLIT=17_20_3@0+MAYA_DS4_AR2_DECODE=1+MAYA_AB_RUN=350w ===
+engine: 55691104 Nov 26 19:30
+{ "src": "a0055d2fc7970704", "archs": [  86 ], "gpu_ids": [  0,  1,  2,  3 ], "nvcc": "/usr/local/cuda/bin/nvcc", "host_compiler": null, "llama": "/home/aisever/maya-ds4-v1181/third_party/llama.cpp", "lib_dirs": [  "/usr/local/cuda-13.4/lib64",  "/usr/local/cuda-13.4/targets/x86_64-linux/lib" ], "da
+
+=== Thu Nov 26 09:08:10 PM UTC 2026 round R1+MAYA_DS4_DSPARK_CUM=0.5+DS4_YOCO_FLOW=1+DS4_SPLIT=17_20_3@0+MAYA_DS4_AR2_DECODE=1+MAYA_AB_RUN=350w ===
+config: /home/aisever/maya-ds4-v1181/dsv41-uncens-4x3090.json | env: {'DS4_DSPARK_SAMPLE': '1', 'DS4_YOCO_FLOW': '1', 'DS4_SPLIT': '17,20,3@0', 'MAYA_DS4_AR2_DECODE': '1', 'MAYA_AB_RUN': '350w'} | dspark-conf: 0.35
+[R1+MAYA_DS4_DSPARK_CUM=0.5+DS4_YOCO_FLOW=1+DS4_SPLIT=17_20_3@0+MAYA_DS4_AR2_DECODE=1+MAYA_AB_RUN=350w] decode tok/s: 45.1 / 43.1 / 47.2  mean 45.13  draft acc 79.6%  prefill 931.5 tok/s (8537 tok)  cache hit 79.0%
+=== Thu Nov 26 09:10:44 PM UTC 2026 campaign done ===

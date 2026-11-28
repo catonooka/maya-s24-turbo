@@ -1,0 +1,339 @@
+diff --git a/src/ds4/ds4_kernels.cu b/src/ds4/ds4_kernels.cu
+index 1632f077..7a1f9880 100644
+--- a/src/ds4/ds4_kernels.cu
++++ b/src/ds4/ds4_kernels.cu
+@@ -4003,6 +4003,34 @@ bool finish_rows(float* x, int n_vec, int len, long long stride, const Finish& f
+ void hc_mix(const float* h, const float* fn, int hcdim, int n_mix, int T, float eps, float* mixes, cudaStream_t s) {
+     pdl_launch(hc_mix_kernel, dim3(n_mix, T), kThreads, 0, s, h, fn, hcdim, eps, mixes);
+ }
++// (MAYA_DS4_DEFER_LANE) a deferred MoE layer's lane answer: waits for it (resps[slot].seq), then its part rows into
++// out - T rows of dim; a row the lane did not answer (cpu[t] 0: the device's own answer, or no pick on the lane) zero
++__global__ void __launch_bounds__(1024) defer_join_kernel(volatile unsigned* seq_ptr, unsigned seq,
++                                                          const int* __restrict__ cpu, const float* __restrict__ part,
++                                                          int pstride, int T, int dim, float* __restrict__ out) {
++    __shared__ int go;
++    if (threadIdx.x == 0) {
++        while (*seq_ptr != seq) {
++#if defined(__CUDA_ARCH__) && __CUDA_ARCH__ >= 700
++            __nanosleep(200);
++#endif
++        }
++        __threadfence_system();
++        go = 1;
++    }
++    __syncthreads();
++    (void) go;
++    for (int i = threadIdx.x; i < T * dim; i += 1024) {
++        const int t = i / dim, e = i - t * dim;
++        out[i] = cpu[t] ? part[(size_t) t * pstride + e] : 0.0f;
++    }
++}
++
++void defer_join(unsigned* seq_ptr, unsigned seq, const int* cpu, const float* part, int pstride, int T, int dim,
++                float* out, cudaStream_t s) {
++    defer_join_kernel<<<1, 1024, 0, s>>>(seq_ptr, seq, cpu, part, pstride, T, dim, out);
++}
++
+ void hc_split(const float* mixes, const float* scale, const float* base, int hc, int iters, float hc_eps, int T,
+               float* pre, float* post, float* comb, cudaStream_t s) {
+     pdl_launch(hc_split_kernel, T, 32, 0, s, mixes, scale, base, hc, iters, hc_eps, pre, post, comb);
+diff --git a/src/ds4/ds4_kernels.cuh b/src/ds4/ds4_kernels.cuh
+index d66ababe..3e38ee78 100644
+--- a/src/ds4/ds4_kernels.cuh
++++ b/src/ds4/ds4_kernels.cuh
+@@ -518,6 +518,10 @@ constexpr int kAr2Piece = 8192;   // (float4s a piece: 128 KB of F32 rows, 64 KB
+ void tab_set(const unsigned long long* pairs, int n, cudaStream_t s);
+ /// A group of two with pflags (DS4_AR2): ar2_kernel, the put and the sums in one pipelined launch
+ void allreduce(float* x, int n, const ArGroup& a, int mi, unsigned seq, unsigned* cnt, cudaStream_t s);
++/// (MAYA_DS4_DEFER_LANE) waits for the lane's answer of a deferred layer (seq_ptr's seq), then its part rows into out
++/// (T x dim; a row without the lane's flag zeroed) - the join the MoE's sum would have made
++void defer_join(unsigned* seq_ptr, unsigned seq, const int* cpu, const float* part, int pstride, int T, int dim,
++                float* out, cudaStream_t s);
+ #if defined(MAYA_USE_HIP) || defined(DS4_CUDA_PEER_AR)
+ constexpr int kPeerArBlocks = 64, kPeerArFlagStride = 32;
+ // Optional diagnostic written only by the first block to set the timeout bit.
+diff --git a/src/ds4/ds4_main.cpp b/src/ds4/ds4_main.cpp
+index 58ed046a..5a6c52db 100644
+--- a/src/ds4/ds4_main.cpp
++++ b/src/ds4/ds4_main.cpp
+@@ -1237,6 +1237,52 @@ int serve(maya::ds4::Model& m, const std::string& eos_list, bool spec, float con
+     const int prefix_max = m.marks_cap() > 0 ? std::max(0, (int) env_num("MAYA_DS4_PREFIX_KEEP", 2)) : 0;
+     const uint64_t prefix_budget = (uint64_t) (std::max(0.0, env_num("MAYA_DS4_PREFIX_GB", 2)) * 1073741824.0);
+     const size_t prefix_min = (size_t) std::max(1.0, env_num("MAYA_DS4_PREFIX_MIN", 1024));
++    // (prefix_files) the kept starts on disk too - MAYA_DS4_PREFIX_DIR, or <pack>/prefixes; empty: none - in the
++    // slots' .bin/.meta form (the bytes slot_save gives and slot_load takes), so a restart begins with them
++    std::filesystem::path prefix_dir = std::getenv("MAYA_DS4_PREFIX_DIR")
++                                           ? std::filesystem::path(std::getenv("MAYA_DS4_PREFIX_DIR"))
++                                           : std::filesystem::path(pack) / "prefixes";
++    if (prefix_max > 0) {
++        std::error_code ec;
++        std::filesystem::create_directories(prefix_dir, ec);
++        if (!std::filesystem::is_directory(prefix_dir, ec)) prefix_dir.clear();
++    } else prefix_dir.clear();
++    // a start's files are named by its tokens' hash (a start kept again lands in the same files)
++    const auto prefix_name = [&](const std::vector<int32_t>& t) {
++        uint64_t h = 1469598103934665603ull;
++        for (int32_t x : t) {
++            h ^= (uint64_t) (uint32_t) x;
++            h *= 1099511628211ull;
++        }
++        char buf[48];
++        std::snprintf(buf, sizeof buf, "prefix-%016llx", (unsigned long long) h);
++        return prefix_dir / (std::string(buf) + ".bin");
++    };
++    // the start on disk (false: not written)
++    const auto prefix_write = [&](const Prefix& p) -> bool {
++        if (prefix_dir.empty() || p.data.empty()) return false;
++        const std::string path = prefix_name(p.tokens).string();
++        std::error_code ec;
++        {
++            std::ofstream f(path + ".tmp", std::ios::binary | std::ios::trunc);
++            f.write((const char*) p.data.data(), (std::streamsize) p.data.size());
++            f.flush();
++            if (!f) {
++                std::filesystem::remove(path + ".tmp", ec);
++                return false;
++            }
++        }
++        std::filesystem::rename(path + ".tmp", path, ec);
++        return !ec && meta_write(meta_of(path), p.tokens, p.data.size(), {}, {});
++    };
++    // its files gone (a start that gave way, or did not load)
++    const auto prefix_unlink = [&](const Prefix& p) {
++        if (prefix_dir.empty()) return;
++        std::error_code ec;
++        const std::string path = prefix_name(p.tokens).string();
++        std::filesystem::remove(path, ec);
++        std::filesystem::remove(meta_of(path), ec);
++    };
+     // the longest kept start the prompt begins with, past `floor` tokens and short of its last token (none: -1)
+     const auto prefix_find = [&](const std::vector<int>& prompt, const std::vector<Pic>& want, size_t floor) -> int {
+         int best = -1;
+@@ -1280,11 +1326,14 @@ int serve(maya::ds4::Model& m, const std::string& eos_list, bool spec, float con
+             for (size_t i = 1; i < prefixes.size(); ++i)
+                 if (prefixes[i].used < prefixes[lru].used) lru = i;
+             total -= prefixes[lru].data.size();
++            prefix_unlink(prefixes[lru]);   // (its files go with it)
+             prefixes.erase(prefixes.begin() + (long) lru);
+         }
+         std::fprintf(stderr, "ds4: kept a %zu-token shared start (%s in RAM in %.2f s); %zu kept, %s\n", t.size(),
+                      gb(bytes).c_str(), std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count(),
+                      prefixes.size(), gb(total).c_str());
++        if (!prefix_dir.empty() && !prefix_write(prefixes.back()))
++            std::fprintf(stderr, "ds4: the shared start is not on disk (folder %s)\n", prefix_dir.string().c_str());
+     };
+     // kept start i back in the model (false: it did not load - the state is reset, and the start is dropped)
+     const auto prefix_take = [&](int i) -> bool {
+@@ -1295,6 +1344,7 @@ int serve(maya::ds4::Model& m, const std::string& eos_list, bool spec, float con
+         if (!m.slot_load(p.data.data(), p.data.size(), (int64_t) p.tokens.size(), e, &marks) || !marks.empty() ||
+             (size_t) m.pos() != p.tokens.size()) {
+             std::fprintf(stderr, "ds4: taking a shared start back failed (%s) - reading it again\n", e.c_str());
++            prefix_unlink(p);
+             prefixes.erase(prefixes.begin() + i);
+             m.reset();
+             return false;
+@@ -1366,6 +1416,68 @@ int serve(maya::ds4::Model& m, const std::string& eos_list, bool spec, float con
+             slot_trim("");   // (the folder over MAYA_DS4_SLOT_GB: the least recently used conversation goes first)
+         }
+     }
++    // (prefix_files) a previous run's kept starts: the newest prefix_max of them within the budget, as they were kept
++    if (!prefix_dir.empty()) {
++        struct PFound {
++            std::string bin;
++            std::vector<int32_t> toks;
++            uint64_t bytes;
++            fs::file_time_type t;
++        };
++        std::vector<PFound> found;
++        std::error_code ec;
++        for (const auto& de : std::filesystem::directory_iterator(prefix_dir, ec)) {
++            const std::string fn = de.path().filename().string(), p = de.path().string();
++            if (fn.rfind("prefix-", 0) != 0) continue;
++            if (fn.size() > 5 && fn.compare(fn.size() - 5, 5, ".meta") == 0) {
++                const std::string bin = p.substr(0, p.size() - 5) + ".bin";
++                PFound fd{bin, {}, 0, fs::last_write_time(de.path(), ec)};
++                std::vector<int64_t> cks;
++                std::vector<Pic> pics;
++                const uint64_t have = fs::exists(bin, ec) ? (uint64_t) fs::file_size(bin, ec) : 0;
++                if (meta_read(p, fd.toks, fd.bytes, cks, pics) && have == fd.bytes && fd.bytes > 0 &&
++                    fd.toks.size() >= prefix_min)
++                    found.push_back(std::move(fd));
++                else {
++                    std::filesystem::remove(p, ec);
++                    std::filesystem::remove(bin, ec);
++                }
++            } else if (fn.size() > 4 && fn.compare(fn.size() - 4, 4, ".bin") == 0) {
++                if (!fs::exists(meta_of(p), ec)) std::filesystem::remove(p, ec);
++            } else std::filesystem::remove(p, ec);   // (a .tmp an interrupted write left)
++        }
++        std::sort(found.begin(), found.end(), [](const PFound& a, const PFound& b) { return a.t > b.t; });
++        uint64_t total = 0;
++        size_t loaded = 0;
++        for (auto& fd : found) {
++            if ((int) loaded >= prefix_max || total + fd.bytes > prefix_budget) {
++                std::filesystem::remove(fd.bin, ec);
++                std::filesystem::remove(meta_of(fd.bin), ec);
++                continue;
++            }
++            std::ifstream f(fd.bin, std::ios::binary);
++            Prefix p;
++            p.data.resize((size_t) fd.bytes);
++            if (!f.read((char*) p.data.data(), (std::streamsize) fd.bytes)) {
++                std::filesystem::remove(fd.bin, ec);
++                std::filesystem::remove(meta_of(fd.bin), ec);
++                continue;
++            }
++            p.tokens = std::move(fd.toks);
++            p.used = ++prefix_clock;
++            total += fd.bytes;
++            ++loaded;
++            prefixes.push_back(std::move(p));
++        }
++        if (loaded) {
++            char msg[320];
++            std::snprintf(msg, sizeof msg,
++                         "%zu shared start(s) kept from earlier runs (%s): a new conversation behind one of them reads "
++                         "only its own part",
++                         loaded, gb(total).c_str());
++            note(msg);
++        }
++    }
+     if (slot_max > 0 && slot_ram_budget > 0) {
+         char msg[256];
+         std::snprintf(msg, sizeof msg, "RAM conversation budget: %s (LRU states spill to the folder; one RAM slot is always kept)",
+diff --git a/src/ds4/ds4_model.cu b/src/ds4/ds4_model.cu
+index ed403baf..84a044a1 100644
+--- a/src/ds4/ds4_model.cu
++++ b/src/ds4/ds4_model.cu
+@@ -630,6 +630,7 @@ struct Dev {
+           *cgr = nullptr, *latent = nullptr, *ikr = nullptr, *iq = nullptr, *iw = nullptr, *scores = nullptr,
+           *bm = nullptr, *o = nullptr, *oa = nullptr, *ao = nullptr, *mix = nullptr, *a_pre = nullptr,
+           *a_post = nullptr, *a_comb = nullptr, *f_pre = nullptr, *f_post = nullptr, *f_comb = nullptr, *pre = nullptr,
++          *dfr = nullptr, *dfr_post = nullptr, *dfr_comb = nullptr,   // (MAYA_DS4_DEFER_LANE) a deferred lane part, the weights
+           *glog = nullptr, *rw = nullptr, *moe_out = nullptr, *sg = nullptr, *su = nullptr, *sh = nullptr,
+           *sh_out = nullptr, *cpu_part = nullptr, *eg_x = nullptr, *eg_kv = nullptr, *logits = nullptr,
+           *freqs_win = nullptr, *freqs_comp = nullptr, *xe = nullptr, *xg = nullptr, *xu = nullptr, *xhh = nullptr,
+@@ -1704,6 +1705,17 @@ struct Model::Impl {
+     // a window of one through moe_gate_up / moe_down (DS4_MOE_TOKEN=0: win_experts, whose down rows run
+     // before the wait for the CPU lane - the same bits, no faster)
+     bool moe_token_path = std::getenv("DS4_MOE_TOKEN") == nullptr || std::atoi(std::getenv("DS4_MOE_TOKEN")) != 0;
++    // (MAYA_DS4_DEFER_LANE, after GLM's MAYA_GLM_DEFER_CPU: a decode window's MoE layer sums its VRAM experts alone;
++    // the lane's part joins the streams at the next layer's start, before its mixes and FFN read - so the next layer's
++    // attention reads the streams without it.  Lossy; a quality gate's change.  Off unless =1)
++    const bool defer_lane = std::getenv("MAYA_DS4_DEFER_LANE") != nullptr && std::atoi(std::getenv("MAYA_DS4_DEFER_LANE")) != 0;
++    struct Defer { bool live = false; int slot = 0; unsigned sq = 0; int due = 0; };
++    // (MAYA_DS4_DEFER_LANE=<depth>: 1 = the part joins at the next layer's start; 2 = two layers later, which also
++    //  runs the layer between without it - more of the lane's answer hidden behind the device's own work, a coarser
++    //  approximation)  A device's pendings: a ring of kDefer, entry i's post weights in buffer i
++    Defer dfr[16][2] = {};
++    int dfr_head[16] = {}, dfr_n[16] = {};
++    const int defer_depth = defer_lane ? std::min(2, std::max(1, std::atoi(std::getenv("MAYA_DS4_DEFER_LANE")))) : 0;
+     int async_max_t = std::getenv("DS4_ASYNC_T") ? std::atoi(std::getenv("DS4_ASYNC_T")) : 16;   // windows up to this (16 = every window: a row's bits no longer depend on its window's size; 8 before - windows of 9-16 took the host-routed path, another rounding)
+     // a layer on one GPU with every expert in its VRAM leaves the host out of its decode: no CPU lane part to wait
+     // for, so no mailbox seq and no wait - each wait is a round trip through the host (on Windows HIP, ~1 ms a
+@@ -4415,6 +4427,8 @@ struct Model::Impl {
+                       dalloc(d, d.mix, W * 32, err) && dalloc(d, d.a_pre, W * 8, err) && dalloc(d, d.a_post, W * 8, err) &&
+                       dalloc(d, d.a_comb, W * 64, err) && dalloc(d, d.f_pre, W * 8, err) &&
+                       dalloc(d, d.f_post, W * 8, err) && dalloc(d, d.f_comb, W * 64, err) && dalloc(d, d.pre, W * 8, err) &&
++                      dalloc(d, d.dfr, (size_t) kWin * kMaxDim, err) && dalloc(d, d.dfr_post, 2 * kWin * 8, err) &&
++                      dalloc(d, d.dfr_comb, 2 * kWin * 64, err) &&
+                       dalloc(d, d.glog, W * 1024, err) && dalloc(d, d.glog_a, 2 * W * 1024, err) &&
+                       dalloc(d, d.rw, W * kPicks, err) &&
+                       dalloc(d, d.ridx, W * kPicks, err) && dalloc(d, d.moe_out, W * D, err) &&
+@@ -22737,6 +22751,24 @@ struct Model::Impl {
+         ablate(d, d.ao, T, wp, s);
+         hc_post(d.ao, d.h, d.a_post, d.a_comb, D, H, T, d.h2, s);
+         std::swap(d.h, d.h2);
++        while (dfr_n[l.dev] > 0 && dfr[l.dev][dfr_head[l.dev]].due == l.il) {   // (MAYA_DS4_DEFER_LANE: a layer before's lane part, with the weights it was due - before
++            //  this layer's mixes and FFN read; the members' bands summed as the MoE's own all-reduce would have summed
++            //  them - a member without a band of its own puts zeros in.  Oldest first)
++            const int dh = dfr_head[l.dev];
++            Defer& pf = dfr[l.dev][dh];
++            if (mi == 0 || (lane_par && nm > 1 && lane_picks != nullptr))
++                defer_join(&resps[pf.slot].seq, pf.sq, resps[pf.slot].cpu, &resps[pf.slot].part[0][0], kMaxDim, T, D, d.dfr, s);
++            else
++                CK(cudaMemsetAsync(d.dfr, 0, (size_t) T * D * sizeof(float), s));
++            if (nm > 1) allreduce(d.dfr, T * D, ag, mi, ++d.ar_seq, d.xcnt, s);
++            if (mi == 0) {
++                hc_post(d.dfr, d.h, d.dfr_post + (size_t) dh * kWin * 8, d.dfr_comb + (size_t) dh * kWin * 64, D, H, T, d.h2, s);
++                std::swap(d.h, d.h2);
++            }
++            pf.live = false;
++            dfr_head[l.dev] = (dh + 1) % 2;
++            --dfr_n[l.dev];
++        }
+         if (dump_l != nullptr && mi == 0) dump_layer(d, d.h, 1000 + l.il, p0, T);   // (DS4_DUMP_L: after the attention)
+         prof_mark(d, 1);
+         // the MoE
+@@ -22841,6 +22873,14 @@ struct Model::Impl {
+             // (a tensor-parallel group: every member sums its own FF band, so every member adds its own part of the
+             //  lane's picks and every member waits for the answer - the lane writes a part a member)
+             const bool lane_m = lane_par && nm > 1 && lane_picks != nullptr;
++            // (MAYA_DS4_DEFER_LANE) a decode window's layer with the next one on this device: no wait here, no part in the
++            //  sum - the answer joins the streams at the next layer's start (the join after its attention)
++            const int dj = L0.il + 1;
++            const int nl_lim = l.mtp ? g.nl + g.n_mtp : g.nl;
++            int dn = 0;   // how many of the next layers are this device's too (up to the depth): the part joins at the last
++            for (; dn < defer_depth && dj + dn < nl_lim && dj + dn < (int) L.size() && L[(size_t) dj + dn].dev == L0.dev &&
++                   !L[(size_t) dj + dn].mtp; ++dn) {}
++            const bool dfr_now = defer_lane && !rh_lead && !l.mtp && wp.async && sq != 0 && T <= 8 && dfr_n[l.dev] < 2 && dn > 0;
+             // (DS4_RHELPER_LATE: a single token's layer the helper answers goes the window's way too - its combine
+             //  waits for the helper's sums after this GPU's own experts, not before them; the same sums, WinArgs'
+             //  contract)
+@@ -22854,9 +22894,9 @@ struct Model::Impl {
+                 x3::MoeArgs ma;
+                 ma.plan_ptr = d.plan_ptr;
+                 ma.plan_w = d.rw;
+-                ma.cpu_part = lead && !zc_nowait ? resps[slot].part[0] : nullptr;
+-                ma.cpu_flag = lead && !zc_nowait ? &resps[slot].cpu[0] : nullptr;
+-                if ((lead || lane_m) && !zc_nowait && lane_picks != nullptr) {
++                ma.cpu_part = lead && !zc_nowait && !dfr_now ? resps[slot].part[0] : nullptr;
++                ma.cpu_flag = lead && !zc_nowait && !dfr_now ? &resps[slot].cpu[0] : nullptr;
++                if ((lead || lane_m) && !zc_nowait && !dfr_now && lane_picks != nullptr) {
+                     ma.cpu_picks = lane_pick_member(slot, mi);
+                     ma.cpu_pick_stride = (size_t) D;
+                     ma.cpu_pmask = &resps[slot].pmask[0];
+@@ -22883,7 +22923,7 @@ struct Model::Impl {
+                     gg::moe_gate_up(m2, d.x, d.xg, s);
+                 }
+                 const bool rhd = rh_lead && lead && rh_direct_on(l);
+-                if ((lead || lane_m) && !zc_nowait && !rhd) wait_seq(&resps[slot].seq, sq, s);
++                if ((lead || lane_m) && !zc_nowait && !rhd && !dfr_now) wait_seq(&resps[slot].seq, sq, s);
+                 if (rh_lead && lead) {   // (MAYA_MIXED_HELPER's lead: the answer in by DMA, read from this GPU)
+                     if (!(rhd ? rh_help_in(slot, sq, T, s, err) : rh_resp_in(slot, T, s, err))) return false;
+                     ma.cpu_part = rh_dresp->part[0];
+@@ -22917,15 +22957,15 @@ struct Model::Impl {
+                 wa.n_groups = d.n_groups;
+                 wa.plan_ptr = d.plan_ptr;
+                 wa.plan_w = d.rw;
+-                wa.cpu_part = lead ? &resps[slot].part[0][0] : nullptr;
++                wa.cpu_part = lead && !dfr_now ? &resps[slot].part[0][0] : nullptr;
+                 wa.cpu_stride = kMaxDim;
+-                wa.cpu_flag = lead ? resps[slot].cpu : nullptr;
+-                if ((lead || lane_m) && lane_picks != nullptr) {
++                wa.cpu_flag = lead && !dfr_now ? resps[slot].cpu : nullptr;
++                if ((lead || lane_m) && !dfr_now && lane_picks != nullptr) {
+                     wa.cpu_picks = lane_pick_member(slot, mi);
+                     wa.cpu_pick_stride = (size_t) D;
+                     wa.cpu_pmask = resps[slot].pmask;
+                 }
+-                wa.wait_ptr = lead || lane_m ? &resps[slot].seq : nullptr;
++                wa.wait_ptr = lead || lane_m ? (dfr_now ? nullptr : &resps[slot].seq) : nullptr;
+                 wa.wait_val = sq;
+                 if (rh_lead && lead) {   // (MAYA_MIXED_HELPER's lead: the answer waited for, in by DMA, read here)
+                     const bool rhd = rh_direct_on(l);
+@@ -22969,6 +23009,14 @@ struct Model::Impl {
+             ablate(d, d.moe_out, T, wp, s);
+             hc_post(d.moe_out, d.h, d.f_post, d.f_comb, D, H, T, d.h2, s);
+             std::swap(d.h, d.h2);
++            if (dfr_now) {   // (MAYA_DS4_DEFER_LANE: the answer due at a later layer's start, with this layer's post weights)
++                const int de = (dfr_head[l.dev] + dfr_n[l.dev]) % 2;
++                Defer& pf = dfr[l.dev][de];
++                pf.live = true, pf.slot = slot, pf.sq = sq, pf.due = L0.il + dn;
++                CK(cudaMemcpyAsync(d.dfr_post + (size_t) de * kWin * 8, d.f_post, (size_t) kWin * 8 * sizeof(float), cudaMemcpyDeviceToDevice, s));
++                CK(cudaMemcpyAsync(d.dfr_comb + (size_t) de * kWin * 64, d.f_comb, (size_t) kWin * 64 * sizeof(float), cudaMemcpyDeviceToDevice, s));
++                ++dfr_n[l.dev];
++            }
+             if (acc_dump != nullptr) {
+                 std::vector<float> av((size_t) T * (size_t) D);
+                 CK(cudaStreamSynchronize(s));

@@ -1,0 +1,70 @@
+{
+ "exe": "/home/aisever/maya-ds4-v1181/build/maya-ds4",
+ "args": [
+  "--pack",
+  "/home/aisever/models/DeepSeek-V4.1-Flash-1017-EXL3-2.9bpw-UNCENSORED/maya-ds4",
+  "--max-context",
+  "1048576",
+  "--tp",
+  "2",
+  "--dspark",
+  "on",
+  "--dspark-conf",
+  "0.35",
+  "--prefill-chunk",
+  "8192",
+  "--parallel",
+  "1",
+  "--threads",
+  "on",
+  "--mmap-experts",
+  "off"
+ ],
+ "cwd": "/home/aisever/maya-ds4-v1181",
+ "tokenizer": "/home/aisever/models/DeepSeek-V4.1-Flash-1017-EXL3-2.9bpw-UNCENSORED/maya-ds4/tokenizer",
+ "model_name": "deepseek-v4.1-flash",
+ "gpu": [
+  0,
+  1,
+  2,
+  3
+ ],
+ "sampling": {
+  "temperature": 1.0,
+  "top_p": 1.0
+ },
+ "reasoning_effort": "high",
+ "lib_dirs": [
+  "/usr/local/cuda-13.4/lib64",
+  "/usr/local/cuda-13.4/targets/x86_64-linux/lib"
+ ],
+ "port": 8080,
+ "host": "0.0.0.0",
+ "log": "dsv41-uncens-4x3090.log",
+ "installer": {
+  "models_dir": "/home/aisever/models",
+  "family": "deepseek",
+  "quant": "DeepSeek-V4.1-Flash-1017",
+  "ds4_quant": "exl3",
+  "model_dir": "/home/aisever/models/DeepSeek-V4.1-Flash-1017-EXL3-2.9bpw-UNCENSORED",
+  "written": "2026-11-26 manual dealignai-UNCENSORED-2.9bpw + turboderp ngram"
+ },
+ "env": {
+  "MAYA_DS4_DSPARK_CUM": "0.5",
+  "DS4_CACHE_THREADS": "4",
+  "MAYA_DS4_Q8_BATCH": "1",
+  "MAYA_DS4_SLOT_KEEP": "1",
+  "DS4_ENGRAM_CACHE_MB": "16384",
+  "DS4_REQUIRE_ALL_RAM": "1",
+  "DS4_DSPARK_SAMPLE": "1",
+  "DS4_YOCO_FLOW": "1",
+  "MAYA_DS4_AR2_DECODE": "1",
+  "DS4_SPLIT": "17,20,3@0",
+  "MAYA_DS4_DEFER_LANE": "2",
+  "MAYA_DS4_SLOT_CAP": "32",
+  "MAYA_DS4_SLOT_RAM_GB": "3.5",
+  "MAYA_DS4_SLOT_GB": "64",
+  "MAYA_DS4_PREFIX_KEEP": "10",
+  "MAYA_DS4_PREFIX_GB": "4"
+ }
+}

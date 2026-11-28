@@ -1,0 +1,18 @@
+[Unit]
+Description=Maya DeepSeek-V4.1-Flash-1017 EXL3 2.9bpw UNCENSORED server (4x3090, :8080, upstream v1.1.81)
+Documentation=file:///home/aisever/maya-ds4-v1181/dsv41-uncens-4x3090.json
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=aisever
+Group=aisever
+WorkingDirectory=/home/aisever/maya-ds4-v1181
+ExecStart=/home/aisever/project-maya/.venv/bin/python /home/aisever/maya-ds4-v1181/maya.py --config /home/aisever/maya-ds4-v1181/dsv41-uncens-4x3090.json --port 8080
+Restart=on-failure
+RestartSec=60
+TimeoutStartSec=3600
+TimeoutStopSec=60
+
+[Install]
+WantedBy=multi-user.target

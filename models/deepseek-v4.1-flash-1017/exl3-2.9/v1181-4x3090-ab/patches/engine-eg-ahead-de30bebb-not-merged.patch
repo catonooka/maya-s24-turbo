@@ -1,0 +1,124 @@
+diff --git a/src/ds4/ds4_main.cpp b/src/ds4/ds4_main.cpp
+index 58ed046a..ddfcfa15 100644
+--- a/src/ds4/ds4_main.cpp
++++ b/src/ds4/ds4_main.cpp
+@@ -411,6 +411,7 @@ bool round(maya::ds4::Model& m, int tok, int room, bool spec, float conf_min, fl
+             const std::vector<int> lw(lk->buf.begin(), lk->buf.begin() + (t - 1));
+             int acc = 0, next = -1;
+             if (!m.verify(tok, lw, temperature, top_p, top_k, min_p, seed, counter, acc, next, err)) return false;
++            m.eg_ahead(next);   // (eg_ahead1: the next round's first token, its rows read while the lookup runs)
+             if (rl.on()) rl.note(pos0, true, t - 1, t - 1, acc, {});
+             counter += (unsigned long long) acc + 1;
+             for (int i = 0; i < acc; ++i) out.push_back(lw[(size_t) i]);
+@@ -471,6 +472,7 @@ bool round(maya::ds4::Model& m, int tok, int room, bool spec, float conf_min, fl
+             drafts.resize((size_t) keep);
+             int acc = 0, next = -1;
+             if (!m.verify(tok, drafts, temperature, top_p, top_k, min_p, seed, counter, acc, next, err)) return false;
++            m.eg_ahead(next);   // (eg_ahead1: the next round's first token, its rows read during the draft loop)
+             if (rl.on()) rl.note(pos0, from_lk, from_lk ? keep : made, keep, acc, conf);
+             counter += (unsigned long long) acc + 1;
+             for (int i = 0; i < acc; ++i) out.push_back(drafts[(size_t) i]);
+@@ -505,6 +507,7 @@ bool round(maya::ds4::Model& m, int tok, int room, bool spec, float conf_min, fl
+             const std::vector<int> drafts(lk->buf.begin(), lk->buf.begin() + (pk.t - 1));
+             int acc = 0, next = -1;
+             if (!m.verify(tok, drafts, temperature, top_p, top_k, min_p, seed, counter, acc, next, err)) return false;
++            m.eg_ahead(next);   // (eg_ahead1)
+             if (rl.on()) rl.note(pos0, true, k, (int) drafts.size(), acc, {});
+             counter += (unsigned long long) acc + 1;
+             for (int i = 0; i < acc; ++i) out.push_back(drafts[(size_t) i]);
+diff --git a/src/ds4/ds4_model.cu b/src/ds4/ds4_model.cu
+index 84a044a1..73afa61c 100644
+--- a/src/ds4/ds4_model.cu
++++ b/src/ds4/ds4_model.cu
+@@ -1525,6 +1525,15 @@ struct Model::Impl {
+     EgPrefetch* eg_pf = nullptr;
+     std::mutex eg_cache_mu;
+     std::vector<std::unique_ptr<EgBatch>> eg_win;
++    // (eg_ahead1, MAYA_DS4_EG_AHEAD) the next window's first token's rows, asked for when the previous window's
++    // verdict names it: every Engram layer's into a scratch of their own, then into the row cache (eg_ahead1_end,
++    // before the window asks), so the window's eg_issue finds them as copies.  The reads start a draft loop
++    // earlier; one not done by then is read again by the window, as without this.
++    struct EgAhead1 {
++        std::vector<uint8_t> rows;
++        std::vector<std::unique_ptr<EgBatch>> b;
++    };
++    std::unique_ptr<EgAhead1> eg_a1;
+     // A prompt read in parts (eg_pre): the first chunk of its next part has its Engram rows read ahead (inside a run,
+     // chunk k + 1's are read while chunk k runs; a part's first chunk's would be read before its first layer).  Asked
+     // for while the part before it runs, read behind every other read (EgReader's low queue) through that part and the
+@@ -11256,6 +11265,40 @@ struct Model::Impl {
+         for (auto& b : eg_pre->b) eg_finish(*b, false);
+         eg_pre.reset();
+     }
++    // (eg_ahead1) the token `token` at position p (the next window's first; the state's tokens before it are its
++    // look-back): its rows of every Engram layer read now into eg_a1's scratch, collected before the window asks
++    void eg_ahead_token(int64_t p, int token) {
++        static const bool on = [] {
++            const char* v = std::getenv("MAYA_DS4_EG_AHEAD");
++            return v != nullptr && std::atoi(v) != 0;
++        }();
++        if (!on || pk.eg_layers <= 0 || eg_cache.capacity() == 0 || token < 0 || token >= g.vocab ||
++            p < 0 || p > (int64_t) ctoks.size())
++            return;
++        eg_ahead1_end();
++        const int nl = pk.eg_layers, cols = (pk.eg_ngram - 1) * pk.eg_heads;
++        const size_t per = (size_t) cols * (pk.eg_hd + pk.eg_hd / 32);
++        auto a = std::make_unique<EgAhead1>();
++        a->rows.assign((size_t) nl * per, 0);
++        const int64_t c0 = std::max<int64_t>(0, p - (pk.eg_ngram - 1));
++        std::vector<int32_t> cts((size_t) (p + 1 - c0));
++        for (int64_t q = c0; q <= p; ++q) cts[(size_t) (q - c0)] = q < p ? ctoks[(size_t) q] : ctok(p, token);
++        size_t nb = 0;
++        for (int li = 0; li < nl; ++li) {
++            if (li < (int) g.eg_layers.size() && away(g.eg_layers[(size_t) li])) continue;   // (the pool: not here)
++            a->b.emplace_back(new EgBatch());
++            eg_issue(p, 1, li, a->rows.data() + nb * per, *a->b.back(), false, false, false, nullptr, cts.data(), c0);
++            eg_io.submit(*a->b.back());
++            ++nb;
++        }
++        if (nb > 0) eg_a1 = std::move(a);
++    }
++    // (eg_ahead1) the rows asked for above, waited for and into the row cache (a window's own eg_issue comes after)
++    void eg_ahead1_end() {
++        if (!eg_a1) return;
++        for (auto& b : eg_a1->b) eg_finish(*b, false);
++        eg_a1.reset();
++    }
+     // the chunked prompt path: rows of Engram layer `only` into dst, now (a helper thread, a chunk ahead)
+     void engram_rows(int64_t p0, int T, int only, uint8_t* dst, bool account = true) {
+         EgBatch b;
+@@ -21893,6 +21936,7 @@ struct Model::Impl {
+         // left of their reads by then is the window's Engram time
+         const double te = now_ms();
+         const int64_t eg_w0 = eg_wait_ns.load();
++        eg_ahead1_end();   // (eg_ahead1: the first token's rows, asked for a round ago, into the cache before the window asks)
+         for (int li = 0; li < pk.eg_layers; ++li) {
+             EgBatch& b = *eg_win[(size_t) li];
+             if (b.live) eg_finish(b);   // (a window that failed midway: its reads end before h_eg is reused)
+@@ -24067,6 +24111,12 @@ bool Model::verify(int y, const std::vector<int>& d, float t, float tp, int tk,
+                       [&] { return p.verify(y, d, t, tp, tk, mp, seed, counter, accepted, next, err); });
+ }
+ int Model::verify_max() const { return kWin; }
++// (eg_ahead1, MAYA_DS4_EG_AHEAD) the next window's first token at pos(): its Engram rows read ahead of the window
++void Model::eg_ahead(int token) {
++    Impl& p = *p_;
++    if (p.part_link()) return;   // (a part's windows come with their rows through the link)
++    p.eg_ahead_token(p.pos, token);
++}
+ bool Model::drafts_sampled() const { return p_->drafts_q; }
+ int64_t Model::pos() const { return p_->pos; }
+ int64_t Model::max_context() const { return p_->o.max_context; }
+diff --git a/src/ds4/ds4_model.hpp b/src/ds4/ds4_model.hpp
+index db062cfb..50ef666c 100644
+--- a/src/ds4/ds4_model.hpp
++++ b/src/ds4/ds4_model.hpp
+@@ -246,6 +246,9 @@ public:
+     /// A verify window's tokens at most (y and the drafts after it); verify() takes drafts from any source - those not
+     /// the drafter's own draws as a point each (q 1)
+     int verify_max() const;
++    /// (MAYA_DS4_EG_AHEAD) the next window's first token (at pos()): its Engram rows read ahead of the window,
++    /// into the row cache - the same bytes reach the model either way
++    void eg_ahead(int token);
+     /// The DSpark drafter's blocks (the pack's mtp.* tensors) are loaded: false for a pack without them or --dspark none
+     bool has_drafter() const;
+     /// The last draft()'s drafts were drawn from the drafter's distribution (DS4_DSPARK_SAMPLE=1), not its argmax

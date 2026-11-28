@@ -1,0 +1,27 @@
+=== Thu Nov 26 07:32:50 PM UTC 2026 campaign start: rounds R0,R1,R2,R3,R4,R5,R6 ===
+engine: 55691104 Nov 26 19:30
+{ "src": "a0055d2fc7970704", "archs": [  86 ], "gpu_ids": [  0,  1,  2,  3 ], "nvcc": "/usr/local/cuda/bin/nvcc", "host_compiler": null, "llama": "/home/aisever/maya-ds4-v1181/third_party/llama.cpp", "lib_dirs": [  "/usr/local/cuda-13.4/lib64",  "/usr/local/cuda-13.4/targets/x86_64-linux/lib" ], "da
+
+unit installed
+=== Thu Nov 26 07:32:50 PM UTC 2026 round R0 ===
+config: /home/aisever/maya-ds4-v1181/dsv41-uncens-4x3090.json | env: {} | dspark-conf: 0.05
+[R0] decode tok/s: 38.8 / 38.6 / 38.0  mean 38.47  draft acc 49.5%  prefill 866.8 tok/s (8537 tok)  cache hit 77.2%
+=== Thu Nov 26 07:35:38 PM UTC 2026 round R1 ===
+config: /home/aisever/maya-ds4-v1181/dsv41-uncens-4x3090.json | env: {'DS4_DSPARK_SAMPLE': '1'} | dspark-conf: 0.35
+[R1] decode tok/s: 46.0 / 42.9 / 45.4  mean 44.77  draft acc 70.1%  prefill 855.2 tok/s (8537 tok)  cache hit 79.4%
+=== Thu Nov 26 07:38:19 PM UTC 2026 round R2 ===
+config: /home/aisever/maya-ds4-v1181/dsv41-uncens-4x3090.json | env: {'DS4_DSPARK_SAMPLE': '1', 'MAYA_DS4_AR2_DECODE': '2'} | dspark-conf: 0.35
+[R2] decode tok/s: 44.6 / 43.7 / 47.5  mean 45.27  draft acc 69.3%  prefill 869.5 tok/s (8537 tok)  cache hit 82.2%
+=== Thu Nov 26 07:41:01 PM UTC 2026 round R3 ===
+config: /home/aisever/maya-ds4-v1181/dsv41-uncens-4x3090.json | env: {'DS4_DSPARK_SAMPLE': '1', 'MAYA_DS4_AR2_DECODE': '2', 'DS4_SPLIT': '17,20,3@0'} | dspark-conf: 0.35
+[R3] decode tok/s: 45.3 / 43.9 / 45.4  mean 44.87  draft acc 66.7%  prefill 911.3 tok/s (8537 tok)  cache hit 81.1%
+=== Thu Nov 26 07:43:39 PM UTC 2026 round R4 ===
+config: /home/aisever/maya-ds4-v1181/dsv41-uncens-4x3090.json | env: {'DS4_DSPARK_SAMPLE': '1', 'MAYA_DS4_AR2_DECODE': '2', 'DS4_SPLIT': '17,20,3@0', 'DS4_CHUNK_AUTO': '1', 'DS4_YOCO_FLOW': '1'} | dspark-conf: 0.35
+[R4] decode tok/s: 45.9 / 45.2 / 47.0  mean 46.03  draft acc 67.6%  prefill 701.1 tok/s (8537 tok)  cache hit 79.5%
+=== Thu Nov 26 07:46:22 PM UTC 2026 round R5 ===
+config: /home/aisever/maya-ds4-v1181/dsv41-uncens-4x3090.json | env: {'DS4_DSPARK_SAMPLE': '1', 'MAYA_DS4_AR2_DECODE': '2', 'DS4_SPLIT': '14,20,6@0', 'DS4_CHUNK_AUTO': '1', 'DS4_YOCO_FLOW': '1'} | dspark-conf: 0.35
+[R5] decode tok/s: 49.0 / 43.7 / 47.6  mean 46.77  draft acc 68.9%  prefill 743.9 tok/s (8537 tok)  cache hit 81.1%
+=== Thu Nov 26 07:49:03 PM UTC 2026 round R6 ===
+config: /home/aisever/maya-ds4-v1181/dsv41-uncens-4x3090.json | env: {'DS4_DSPARK_SAMPLE': '1', 'MAYA_DS4_AR2_DECODE': '2', 'DS4_CHUNK_AUTO': '1', 'DS4_YOCO_FLOW': '1'} | dspark-conf: 0.35
+[R6] decode tok/s: 45.5 / 40.9 / 43.3  mean 43.23  draft acc 66.6%  prefill 740.6 tok/s (8537 tok)  cache hit 80.7%
+=== Thu Nov 26 07:51:49 PM UTC 2026 campaign done ===
